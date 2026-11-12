@@ -1,0 +1,520 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/models/workshop.dart';
+import '../../data/repositories/workshop_repository.dart';
+import '../../theme/kegiatan_theme.dart';
+import '../../utils/formatters.dart';
+import '../../viewmodels/daftar_workshop_viewmodel.dart';
+import '../../widgets/kegiatan_widgets.dart';
+
+class DaftarWorkshopScreen extends StatelessWidget {
+  final Workshop workshop;
+
+  const DaftarWorkshopScreen({super.key, required this.workshop});
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider<DaftarWorkshopViewModel>(
+      create: (ctx) => DaftarWorkshopViewModel(
+        workshop: workshop,
+        repository: ctx.read<WorkshopRepository>(),
+      ),
+      child: const _DaftarWorkshopView(),
+    );
+  }
+}
+
+class _DaftarWorkshopView extends StatefulWidget {
+  const _DaftarWorkshopView();
+
+  @override
+  State<_DaftarWorkshopView> createState() => _DaftarWorkshopViewState();
+}
+
+class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  final _noteCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _phoneCtrl.dispose();
+    _noteCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final vm = context.read<DaftarWorkshopViewModel>();
+
+    final ok = await vm.submit(
+      name: _nameCtrl.text,
+      phone: _phoneCtrl.text,
+      note: _noteCtrl.text,
+    );
+
+    if (!mounted) return;
+
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(vm.error)),
+      );
+      return;
+    }
+
+    final date = vm.selectedDate;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Pendaftaran tercatat'),
+        content: Text(
+          '${vm.workshop.title}\n${hariSingkat(date)}, ${tanggalSingkat(date)} \u00B7 ${vm.count} peserta\n\nKonfirmasi akan dikirim lewat WhatsApp studio.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted) return;
+    Navigator.of(context).pop(true);
+  }
+
+  InputDecoration _decoration(String hint, IconData icon, {bool phone = false}) {
+    return InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: KColors.surface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      prefixIcon: phone
+          ? const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.phone_outlined, color: KColors.muted),
+                  SizedBox(width: 6),
+                  Text(
+                    '+62',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: KColors.text,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : Icon(icon, color: KColors.muted),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: KColors.primary, width: 1.5),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.watch<DaftarWorkshopViewModel>();
+    final w = vm.workshop;
+
+    return Scaffold(
+      backgroundColor: KColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const KHeader(title: 'Daftar Workshop'),
+            Expanded(
+              child: Form(
+                key: _formKey,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+                  children: [
+                    Block(
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 84,
+                            height: 84,
+                            child: ArtImage(
+                              path: w.image,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Pill(
+                                  text: 'STUDIO PAK SLAMET',
+                                  background: KColors.greenSoft,
+                                  color: KColors.green,
+                                  fontSize: 11,
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  w.title,
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w800,
+                                    color: KColors.text,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${w.duration} \u00B7 Dinoyo, Malang',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: KColors.muted,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '${rupiah(w.price)} / orang',
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: KColors.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Pilih Tanggal Kunjungan',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: KColors.text,
+                          ),
+                        ),
+                        SectionLabel(bulanTahun(vm.dates.first)),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        for (var i = 0; i < vm.dates.length; i++)
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => vm.selectDate(i),
+                              child: Container(
+                                margin: EdgeInsets.only(
+                                  right: i == vm.dates.length - 1 ? 0 : 10,
+                                ),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 14),
+                                decoration: BoxDecoration(
+                                  color: vm.dateIndex == i
+                                      ? KColors.primary
+                                      : KColors.surface,
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      hariSingkat(vm.dates[i]),
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: vm.dateIndex == i
+                                            ? Colors.white
+                                            : KColors.muted,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      tanggalSingkat(vm.dates[i]),
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w800,
+                                        color: vm.dateIndex == i
+                                            ? Colors.white
+                                            : KColors.text,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      DaftarWorkshopViewModel.slotInfo[i],
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: vm.dateIndex == i
+                                            ? Colors.white
+                                            : KColors.muted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.info_outline, size: 18, color: KColors.muted),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Sesi Pagi (09.30) & Sore (14.00) siap dipilih saat konfirmasi.',
+                            style: TextStyle(fontSize: 14, color: KColors.muted),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Block(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Jumlah Peserta',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: KColors.text,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Maks. ${w.capacity} orang',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: KColors.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton.filledTonal(
+                            onPressed: vm.canDecrease ? vm.decrease : null,
+                            icon: const Icon(Icons.remove),
+                          ),
+                          SizedBox(
+                            width: 40,
+                            child: Text(
+                              '${vm.count}',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          IconButton.filledTonal(
+                            onPressed: vm.canIncrease ? vm.increase : null,
+                            icon: const Icon(Icons.add),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Data Pemesan',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: KColors.text,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Nama Lengkap',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _nameCtrl,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: _decoration('Nama lengkap', Icons.person_outline),
+                      validator: vm.validateName,
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Nomor WhatsApp',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _phoneCtrl,
+                      keyboardType: TextInputType.phone,
+                      decoration: _decoration(
+                        '81234567890',
+                        Icons.phone_outlined,
+                        phone: true,
+                      ),
+                      validator: vm.validatePhone,
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Untuk konfirmasi jadwal dan koordinasi kedatangan studio.',
+                      style: TextStyle(fontSize: 13, color: KColors.muted),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Catatan Khusus (Opsional)',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _noteCtrl,
+                      maxLines: 4,
+                      decoration: _decoration(
+                        'Misal: preferensi sesi pagi/sore atau membawa anak usia 10 tahun...',
+                        Icons.edit_note,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    const Block(
+                      color: KColors.greenSoft,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.verified_outlined, color: KColors.green, size: 28),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Tanpa Pembayaran Online',
+                                  style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                    color: KColors.green,
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  'Pendaftaran langsung dicatat oleh pengrajin Dinoyo. Anda cukup membayar tunai atau transfer QRIS di studio saat sesi dimulai.',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: KColors.green,
+                                    height: 1.45,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Block(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Total Estimasi',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: KColors.muted,
+                                      ),
+                                    ),
+                                    Text(
+                                      rupiah(vm.total),
+                                      style: const TextStyle(
+                                        fontSize: 30,
+                                        fontWeight: FontWeight.w800,
+                                        color: KColors.primary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    '${vm.count} Peserta',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  const Text(
+                                    'BAYAR DI TEMPAT',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: KColors.muted,
+                                      letterSpacing: 0.6,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          PrimaryButton(
+                            label: vm.isSaving ? 'Memproses...' : 'Daftar Sekarang',
+                            icon: vm.isSaving ? null : Icons.arrow_forward,
+                            onPressed: vm.isSaving ? null : _submit,
+                          ),
+                          const SizedBox(height: 12),
+                          const Row(
+                            children: [
+                              Icon(
+                                Icons.chat_bubble_outline,
+                                size: 18,
+                                color: KColors.muted,
+                              ),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Konfirmasi pendaftaran akan dikirimkan via WhatsApp studio.',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: KColors.muted,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

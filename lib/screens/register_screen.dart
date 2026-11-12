@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../services/auth_service.dart';
+import '../app/app_dependencies.dart';
 import '../theme/app_theme.dart';
 import '../utils/validators.dart';
 import '../widgets/common_widgets.dart';
 import 'main_shell.dart';
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key});
+  final AppDependencies dependencies;
+
+  const RegisterScreen({super.key, required this.dependencies});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -15,11 +17,16 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
+
   final _nameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
   final _confirmCtrl = TextEditingController();
+
+  bool _isLoading = false;
+  bool _agreementAccepted = false;
+  String? _agreementError;
 
   @override
   void dispose() {
@@ -31,37 +38,81 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _submit() {
-    FocusScope.of(context).unfocus();
-    if (!_formKey.currentState!.validate()) return;
-
-    AuthService.instance.register(
-      name: _nameCtrl.text,
-      email: _emailCtrl.text,
-      password: _passCtrl.text,
-      phone: _phoneCtrl.text,
-    );
+  void _message(String text, {bool isError = false}) {
+    if (!mounted) return;
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Akun berhasil dibuat.')));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(text),
+          backgroundColor: isError ? AppColors.error : null,
+        ),
+      );
+  }
 
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const MainShell()),
-      (route) => false,
-    );
+  Future<void> _submit() async {
+    if (_isLoading) return;
+
+    FocusScope.of(context).unfocus();
+
+    if (!_formKey.currentState!.validate()) return;
+
+    if (!_agreementAccepted) {
+      setState(() {
+        _agreementError = 'Centang persetujuan untuk melanjutkan.';
+      });
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+      _agreementError = null;
+    });
+
+    try {
+      await widget.dependencies.auth.register(
+        name: _nameCtrl.text.trim(),
+        email: _emailCtrl.text.trim().toLowerCase(),
+        password: _passCtrl.text,
+        phone: _phoneCtrl.text.trim(),
+      );
+
+      if (!mounted) return;
+
+      _message('Akun berhasil dibuat.');
+
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => MainShell(dependencies: widget.dependencies),
+        ),
+        (route) => false,
+      );
+    } catch (error) {
+      _message(
+        error.toString().replaceFirst('Exception: ', ''),
+        isError: true,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Baris atas: tombol kembali + chip
+              // Header registrasi
               Stack(
                 alignment: Alignment.center,
                 children: [
@@ -72,11 +123,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
-                        onTap: () => Navigator.of(context).pop(),
+                        onTap: _isLoading
+                            ? null
+                            : () => Navigator.of(context).pop(),
                         child: const SizedBox(
                           width: 44,
                           height: 44,
-                          child: Icon(Icons.arrow_back, color: AppColors.ink),
+                          child: Icon(
+                            Icons.arrow_back,
+                            color: AppColors.ink,
+                          ),
                         ),
                       ),
                     ),
@@ -116,22 +172,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ],
               ),
+
               const SizedBox(height: 40),
+
               Text(
                 'Buat Akun Baru',
-                style: AppText.sans(size: 34, weight: FontWeight.w800),
+                style: AppText.sans(
+                  size: 34,
+                  weight: FontWeight.w800,
+                  color: AppColors.ink,
+                ),
               ),
+
               const SizedBox(height: 8),
+
               Text(
-                'Mulai perjalananmu mengenal dan mencintai kerajinan Dinoyo.',
+                'Mulai perjalananmu mengenal dan mencintai '
+                'kerajinan Dinoyo.',
                 style: AppText.sans(
                   size: 16,
                   color: AppColors.brown,
                   height: 1.5,
                 ),
               ),
+
               const SizedBox(height: 32),
 
+              // Form registrasi
               Form(
                 key: _formKey,
                 child: Column(
@@ -142,19 +209,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       icon: Icons.person_outline,
                       controller: _nameCtrl,
                       textInputAction: TextInputAction.next,
-                      validator: (v) => Validators.required(v, 'Nama lengkap'),
+                      validator: (value) =>
+                          Validators.required(value, 'Nama lengkap'),
                     ),
+
                     const SizedBox(height: 18),
+
                     AuthField(
                       label: 'Email Aktif',
-                      hint: 'Ardi@gmail.com',
+                      hint: 'andi@gmail.com',
                       icon: Icons.mail_outline,
                       controller: _emailCtrl,
                       keyboardType: TextInputType.emailAddress,
                       textInputAction: TextInputAction.next,
                       validator: Validators.email,
                     ),
+
                     const SizedBox(height: 18),
+
                     AuthField(
                       label: 'Nomor WhatsApp / HP',
                       hint: '0812-3456-7890',
@@ -164,7 +236,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       textInputAction: TextInputAction.next,
                       validator: Validators.phone,
                     ),
+
                     const SizedBox(height: 18),
+
                     AuthField(
                       label: 'Kata Sandi',
                       hint: 'Minimal 8 karakter',
@@ -174,7 +248,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       textInputAction: TextInputAction.next,
                       validator: Validators.password,
                     ),
+
                     const SizedBox(height: 18),
+
                     AuthField(
                       label: 'Konfirmasi Kata Sandi',
                       hint: 'Ulangi kata sandi',
@@ -182,98 +258,127 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       controller: _confirmCtrl,
                       isPassword: true,
                       textInputAction: TextInputAction.done,
-                      validator: Validators.confirm(() => _passCtrl.text),
+                      validator: Validators.confirm(
+                        () => _passCtrl.text,
+                      ),
                     ),
+
                     const SizedBox(height: 22),
 
                     // Persetujuan
-                    FormField<bool>(
-                      initialValue: false,
-                      validator: (v) => v == true
+                    InkWell(
+                      onTap: _isLoading
                           ? null
-                          : 'Centang persetujuan untuk melanjutkan.',
-                      builder: (state) {
-                        final checked = state.value ?? false;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            InkWell(
-                              onTap: () => state.didChange(!checked),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    width: 24,
-                                    height: 24,
-                                    decoration: BoxDecoration(
-                                      color: checked
-                                          ? AppColors.primary
-                                          : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(6),
-                                      border: Border.all(
-                                        color: AppColors.primary,
-                                        width: 2,
-                                      ),
-                                    ),
-                                    child: checked
-                                        ? const Icon(
-                                            Icons.check,
-                                            size: 16,
-                                            color: Colors.white,
-                                          )
-                                        : null,
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text(
-                                      'Saya sepakat mendukung pelestarian budaya tanah liat dan menghormati panduan kerajinan lokal Dinoyo.',
-                                      style: AppText.sans(
-                                        size: 14,
-                                        color: AppColors.brown,
-                                        height: 1.5,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                          : () {
+                              setState(() {
+                                _agreementAccepted = !_agreementAccepted;
+                                _agreementError = null;
+                              });
+                            },
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              color: _agreementAccepted
+                                  ? AppColors.primary
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: AppColors.primary,
+                                width: 2,
                               ),
                             ),
-                            if (state.hasError)
-                              Padding(
-                                padding:
-                                    const EdgeInsets.only(top: 6, left: 36),
-                                child: Text(
-                                  state.errorText!,
-                                  style: AppText.sans(
-                                    size: 12,
-                                    color: AppColors.error,
-                                  ),
-                                ),
+                            child: _agreementAccepted
+                                ? const Icon(
+                                    Icons.check,
+                                    size: 16,
+                                    color: Colors.white,
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Saya sepakat mendukung pelestarian '
+                              'budaya tanah liat dan menghormati '
+                              'panduan kerajinan lokal Dinoyo.',
+                              style: AppText.sans(
+                                size: 14,
+                                color: AppColors.brown,
+                                height: 1.5,
                               ),
-                          ],
-                        );
-                      },
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+
+                    if (_agreementError != null)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: 6,
+                          left: 36,
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _agreementError!,
+                            style: AppText.sans(
+                              size: 12,
+                              color: AppColors.error,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
+
               const SizedBox(height: 24),
+
+              // Tombol daftar
               PrimaryButton(
-                label: 'Daftar Akun',
-                showArrow: true,
+                label: _isLoading ? 'Memproses...' : 'Daftar Akun',
+                showArrow: !_isLoading,
                 height: 58,
                 fontSize: 18,
-                onPressed: _submit,
+                onPressed: () {
+                  _submit();
+                },
               ),
+
+              if (_isLoading) ...[
+                const SizedBox(height: 14),
+                const Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                    ),
+                  ),
+                ),
+              ],
+
               const SizedBox(height: 24),
+
+              // Tautan kembali ke login
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     'Sudah punya akun? ',
-                    style: AppText.sans(size: 15, color: AppColors.brown),
+                    style: AppText.sans(
+                      size: 15,
+                      color: AppColors.brown,
+                    ),
                   ),
                   GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
+                    onTap:
+                        _isLoading ? null : () => Navigator.of(context).pop(),
                     child: Text(
                       'Masuk di sini',
                       style: AppText.sans(
@@ -285,7 +390,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ],
               ),
+
               const SizedBox(height: 18),
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -293,7 +400,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(width: 10),
                   Flexible(
                     child: Text(
-                      'KAMPUNG KERAMIK DINOYO \u2022 MALANG, JAWA TIMUR',
+                      'KAMPUNG KERAMIK DINOYO • '
+                      'MALANG, JAWA TIMUR',
                       textAlign: TextAlign.center,
                       style: AppText.sans(
                         size: 11,

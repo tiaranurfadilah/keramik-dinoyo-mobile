@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../data/dummy_data.dart';
+import '../app/app_dependencies.dart';
+import '../core/utils/formatters.dart';
+import '../features/products/domain/entities/product.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import 'detail_studio_toko.dart';
@@ -46,7 +48,9 @@ const _artisans = [
 ];
 
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key});
+  final AppDependencies dependencies;
+
+  const ExploreScreen({super.key, required this.dependencies});
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -67,7 +71,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   String get _query => _searchController.text.trim().toLowerCase();
 
   List<Product> get _visibleProducts {
-    final result = products.where((product) {
+    final result = widget.dependencies.getProducts().where((product) {
       if (_query.isEmpty) return true;
       return '${product.name} ${product.category} ${product.shopName}'
           .toLowerCase()
@@ -557,7 +561,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void _showProductDetails(Product product) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => ProductDetailScreen(product: product),
+        builder: (_) => ProductDetailScreen(
+          product: product,
+          dependencies: widget.dependencies,
+        ),
       ),
     );
   }
@@ -565,7 +572,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void _showArtisanDetails(_Artisan artisan) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => DetailStudioTokoScreen(artisanName: artisan.name),
+        builder: (_) => DetailStudioTokoScreen(
+          artisanName: artisan.name,
+          dependencies: widget.dependencies,
+        ),
       ),
     );
   }

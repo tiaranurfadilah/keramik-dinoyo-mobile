@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../app/app_dependencies.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import 'login_screen.dart';
 
 class SplashScreen extends StatelessWidget {
-  const SplashScreen({super.key});
+  final AppDependencies dependencies;
+
+  const SplashScreen({super.key, required this.dependencies});
 
   @override
   Widget build(BuildContext context) {
@@ -13,18 +16,14 @@ class SplashScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Background foto keramik
           const AssetPic(
             'assets/images/splash_bg.jpg',
             fallbackColor: Color(0xFFE9DFD5),
             showFallbackIcon: false,
           ),
-
-          // Overlay krem transparan
           Container(
             color: const Color.fromRGBO(242, 238, 232, 0.60),
           ),
-
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -36,7 +35,6 @@ class SplashScreen extends StatelessWidget {
                     children: [
                       SizedBox(height: screenHeight * 0.07),
 
-                      // Logo lingkaran putih
                       Container(
                         width: 190,
                         height: 190,
@@ -57,7 +55,6 @@ class SplashScreen extends StatelessWidget {
 
                       SizedBox(height: screenHeight * 0.09),
 
-                      // Judul utama
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
@@ -71,7 +68,6 @@ class SplashScreen extends StatelessWidget {
                         ),
                       ),
 
-                      // Nama lokasi
                       Text(
                         'DINOYO',
                         textAlign: TextAlign.center,
@@ -92,7 +88,6 @@ class SplashScreen extends StatelessWidget {
 
                       const SizedBox(height: 16),
 
-                      // Tagline
                       Text(
                         '“Dari tanah menjadi cerita”',
                         textAlign: TextAlign.center,
@@ -106,7 +101,6 @@ class SplashScreen extends StatelessWidget {
 
                       const SizedBox(height: 14),
 
-                      // Deskripsi
                       Text(
                         'Eksplorasi Keramik. Temukan berbagai karya '
                         'keramik dari pengrajin lokal Dinoyo.',
@@ -129,7 +123,8 @@ class SplashScreen extends StatelessWidget {
                         onPressed: () {
                           Navigator.of(context).pushReplacement(
                             MaterialPageRoute(
-                              builder: (_) => const LoginScreen(),
+                              builder: (_) =>
+                                  LoginScreen(dependencies: dependencies),
                             ),
                           );
                         },
@@ -137,7 +132,6 @@ class SplashScreen extends StatelessWidget {
 
                       SizedBox(height: screenHeight * 0.12),
 
-                      // Indikator bawah
                       Container(
                         width: 90,
                         height: 2,

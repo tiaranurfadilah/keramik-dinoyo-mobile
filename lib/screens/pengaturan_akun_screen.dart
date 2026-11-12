@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../services/auth_service.dart';
+import '../app/app_dependencies.dart';
+import '../features/auth/domain/usecases/auth_use_cases.dart';
 import '../theme/app_theme.dart';
 import 'login_screen.dart';
 
 class PengaturanAkunScreen extends StatefulWidget {
-  const PengaturanAkunScreen({super.key});
+  final AppDependencies dependencies;
+
+  const PengaturanAkunScreen({super.key, required this.dependencies});
 
   @override
   State<PengaturanAkunScreen> createState() => _PengaturanAkunScreenState();
@@ -14,16 +17,16 @@ class PengaturanAkunScreen extends StatefulWidget {
 class _PengaturanAkunScreenState extends State<PengaturanAkunScreen> {
   bool _notificationsEnabled = true;
 
-  AuthService get _auth => AuthService.instance;
+  AuthUseCases get _auth => widget.dependencies.auth;
 
   @override
   Widget build(BuildContext context) {
-    final name = _auth.currentName.trim().isEmpty
+    final name = _auth.currentUser.name.trim().isEmpty
         ? 'Pengunjung'
-        : _auth.currentName.trim();
-    final email = _auth.currentEmail.isEmpty
+        : _auth.currentUser.name.trim();
+    final email = _auth.currentUser.email.isEmpty
         ? 'Email belum ditambahkan'
-        : _auth.currentEmail;
+        : _auth.currentUser.email;
 
     return Scaffold(
       appBar: AppBar(
@@ -233,9 +236,11 @@ class _PengaturanAkunScreenState extends State<PengaturanAkunScreen> {
   }
 
   Future<void> _editProfile() async {
-    final nameController = TextEditingController(text: _auth.currentName);
-    final emailController = TextEditingController(text: _auth.currentEmail);
-    final phoneController = TextEditingController(text: _auth.currentPhone);
+    final nameController = TextEditingController(text: _auth.currentUser.name);
+    final emailController =
+        TextEditingController(text: _auth.currentUser.email);
+    final phoneController =
+        TextEditingController(text: _auth.currentUser.phone);
     final formKey = GlobalKey<FormState>();
 
     final saved = await showDialog<bool>(
@@ -319,18 +324,20 @@ class _PengaturanAkunScreenState extends State<PengaturanAkunScreen> {
     );
 
     if (saved == true && mounted) {
-      _auth.updateProfile(
+      await _auth.updateProfile(
         name: nameController.text,
         email: emailController.text,
         phone: phoneController.text,
       );
-      setState(() {});
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-              content: Text('Informasi profil berhasil diperbarui.')),
-        );
+      if (mounted) {
+        setState(() {});
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+                content: Text('Informasi profil berhasil diperbarui.')),
+          );
+      }
     }
 
     nameController.dispose();
@@ -368,12 +375,25 @@ class _PengaturanAkunScreenState extends State<PengaturanAkunScreen> {
     );
   }
 
-  void _logout() {
-    AuthService.instance.logout();
+  Future<void> _logout() async {
+    final messenger = ScaffoldMessenger.of(context);
+    String? errorMessage;
+    try {
+      await _auth.logout();
+    } catch (error) {
+      errorMessage = error.toString().replaceFirst('Exception: ', '');
+    }
+
+    if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+      MaterialPageRoute<void>(
+        builder: (_) => LoginScreen(dependencies: widget.dependencies),
+      ),
       (route) => false,
     );
+    if (errorMessage != null) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage)));
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../services/auth_service.dart';
+import '../app/app_dependencies.dart';
 import '../theme/app_theme.dart';
 import '../utils/validators.dart';
 import '../widgets/common_widgets.dart';
@@ -8,7 +8,9 @@ import 'main_shell.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final AppDependencies dependencies;
+
+  const LoginScreen({super.key, required this.dependencies});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -19,6 +21,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
 
+  bool _isLoading = false;
+
   @override
   void dispose() {
     _emailCtrl.dispose();
@@ -27,6 +31,8 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _message(String text) {
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -34,36 +40,54 @@ class _LoginScreenState extends State<LoginScreen> {
       );
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_isLoading) return;
+
     FocusScope.of(context).unfocus();
 
     if (!_formKey.currentState!.validate()) return;
 
-    final error = AuthService.instance.login(
-      _emailCtrl.text.trim(),
-      _passCtrl.text,
-    );
+    setState(() {
+      _isLoading = true;
+    });
 
-    if (error != null) {
-      _message(error);
-      return;
+    try {
+      await widget.dependencies.auth.login(
+        _emailCtrl.text.trim(),
+        _passCtrl.text,
+      );
+
+      if (!mounted) return;
+
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => MainShell(dependencies: widget.dependencies),
+        ),
+        (route) => false,
+      );
+    } catch (error) {
+      if (mounted) {
+        _message(_authErrorMessage(error));
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
-
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (_) => const MainShell(),
-      ),
-      (route) => false,
-    );
   }
 
   void _openRegister() {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => const RegisterScreen(),
+        builder: (_) => RegisterScreen(dependencies: widget.dependencies),
       ),
     );
   }
+
+  String _authErrorMessage(Object error) =>
+      error.toString().replaceFirst('Exception: ', '');
 
   @override
   Widget build(BuildContext context) {
@@ -242,11 +266,27 @@ class _LoginScreenState extends State<LoginScreen> {
 
                             const SizedBox(height: 28),
 
+                            // Tombol login
                             PrimaryButton(
-                              label: 'Masuk ke Akun',
-                              showArrow: true,
+                              label: _isLoading
+                                  ? 'Sedang Masuk...'
+                                  : 'Masuk ke Akun',
+                              showArrow: !_isLoading,
                               onPressed: _submit,
                             ),
+
+                            if (_isLoading) ...[
+                              const SizedBox(height: 16),
+                              const Center(
+                                child: SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                  ),
+                                ),
+                              ),
+                            ],
 
                             const SizedBox(height: 22),
 
@@ -291,7 +331,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 onTap: () {
                                   _message(
                                     'Login Google belum tersedia '
-                                    'pada versi simulasi.',
+                                    'pada versi ini.',
                                   );
                                 },
                                 child: SizedBox(
@@ -371,7 +411,6 @@ class _GoogleMark extends StatelessWidget {
           style: TextStyle(
             fontSize: 25,
             fontWeight: FontWeight.w800,
-            foreground: null,
             color: Color(0xFF4285F4),
           ),
         ),

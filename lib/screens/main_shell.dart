@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../app/app_dependencies.dart';
 import '../theme/app_theme.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'placeholder_screens.dart';
 
 class MainShell extends StatefulWidget {
-  const MainShell({super.key});
+  final AppDependencies dependencies;
+
+  const MainShell({super.key, required this.dependencies});
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -20,14 +23,15 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
-      HomeScreen(onNavigate: _go),
-      const ExploreScreen(),
+      HomeScreen(onNavigate: _go, dependencies: widget.dependencies),
+      ExploreScreen(dependencies: widget.dependencies),
       const PlaceholderScreen(
         title: 'Kegiatan',
-        description: 'Workshop dan form pendaftaran akan dibuat di tahap berikutnya.',
+        description:
+            'Workshop dan form pendaftaran akan dibuat di tahap berikutnya.',
         icon: Icons.palette_outlined,
       ),
-      const ProfileScreen(),
+      ProfileScreen(dependencies: widget.dependencies),
     ];
 
     return Scaffold(

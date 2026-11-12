@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../data/dummy_data.dart';
+import '../app/app_dependencies.dart';
+import '../core/utils/formatters.dart';
+import '../features/products/domain/entities/product.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import 'hubungi_kontak.dart';
@@ -11,10 +13,12 @@ import 'product_detail_screen.dart';
 class DetailStudioTokoScreen extends StatelessWidget {
   final String artisanName;
   final Product? selectedProduct;
+  final AppDependencies dependencies;
 
   const DetailStudioTokoScreen({
     super.key,
     required this.artisanName,
+    required this.dependencies,
     this.selectedProduct,
   });
 
@@ -25,8 +29,10 @@ class DetailStudioTokoScreen extends StatelessWidget {
 
   bool get _isPakSlametStudio => artisanName == 'Studio Pak Slamet';
 
-  List<Product> get _studioProducts =>
-      products.where((product) => product.shopName == artisanName).toList();
+  List<Product> get _studioProducts => dependencies
+      .getProducts()
+      .where((product) => product.shopName == artisanName)
+      .toList();
 
   double get _rating {
     if (_studioProducts.isEmpty) return selectedProduct?.rating ?? 0;
@@ -365,8 +371,10 @@ class DetailStudioTokoScreen extends StatelessWidget {
               product: studioProducts[index],
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) =>
-                      ProductDetailScreen(product: studioProducts[index]),
+                  builder: (_) => ProductDetailScreen(
+                    product: studioProducts[index],
+                    dependencies: dependencies,
+                  ),
                 ),
               ),
             ),

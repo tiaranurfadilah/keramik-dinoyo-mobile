@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../data/dummy_data.dart';
-import '../services/auth_service.dart';
+import '../app/app_dependencies.dart';
+import '../core/utils/formatters.dart';
+import '../features/products/domain/entities/product.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import 'product_detail_screen.dart';
@@ -10,8 +11,13 @@ import 'product_detail_screen.dart';
 class HomeScreen extends StatelessWidget {
   /// Dipanggil untuk pindah tab di bottom navigation (0 Home, 1 Jelajah, 2 Kegiatan, 3 Profil)
   final ValueChanged<int> onNavigate;
+  final AppDependencies dependencies;
 
-  const HomeScreen({super.key, required this.onNavigate});
+  const HomeScreen({
+    super.key,
+    required this.onNavigate,
+    required this.dependencies,
+  });
 
   void _toast(BuildContext context, String text) {
     ScaffoldMessenger.of(context)
@@ -69,7 +75,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = AuthService.instance.firstName;
+    final name = dependencies.auth.currentUser.firstName;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -377,6 +383,7 @@ class HomeScreen extends StatelessWidget {
 
   // ---------- Temukan Karya ----------
   Widget _buildProducts() {
+    final products = dependencies.getProducts();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -422,7 +429,10 @@ class HomeScreen extends StatelessWidget {
             crossAxisSpacing: 14,
             mainAxisExtent: 262,
           ),
-          itemBuilder: (context, i) => _ProductCard(product: products[i]),
+          itemBuilder: (context, i) => _ProductCard(
+            product: products[i],
+            dependencies: dependencies,
+          ),
         ),
       ],
     );
@@ -776,7 +786,12 @@ class _ActivityCard extends StatelessWidget {
 
 class _ProductCard extends StatelessWidget {
   final Product product;
-  const _ProductCard({required this.product});
+  final AppDependencies dependencies;
+
+  const _ProductCard({
+    required this.product,
+    required this.dependencies,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -787,7 +802,10 @@ class _ProductCard extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => ProductDetailScreen(product: product),
+            builder: (_) => ProductDetailScreen(
+              product: product,
+              dependencies: dependencies,
+            ),
           ),
         ),
         child: Padding(

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../data/dummy_data.dart';
+import '../app/app_dependencies.dart';
+import '../core/utils/formatters.dart';
+import '../features/products/domain/entities/product.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import 'detail_studio_toko.dart';
@@ -8,8 +10,13 @@ import 'hubungi_kontak.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
+  final AppDependencies dependencies;
 
-  const ProductDetailScreen({super.key, required this.product});
+  const ProductDetailScreen({
+    super.key,
+    required this.product,
+    required this.dependencies,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +82,7 @@ class ProductDetailScreen extends StatelessWidget {
               verified: true,
             ),
             const SizedBox(height: 12),
-            _ArtisanCard(product: product),
+            _ArtisanCard(product: product, dependencies: dependencies),
             const SizedBox(height: 26),
             Center(
               child: Row(
@@ -326,8 +333,12 @@ class _SpecificationGrid extends StatelessWidget {
 
 class _ArtisanCard extends StatelessWidget {
   final Product product;
+  final AppDependencies dependencies;
 
-  const _ArtisanCard({required this.product});
+  const _ArtisanCard({
+    required this.product,
+    required this.dependencies,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -341,6 +352,7 @@ class _ArtisanCard extends StatelessWidget {
             builder: (_) => DetailStudioTokoScreen(
               artisanName: product.shopName,
               selectedProduct: product,
+              dependencies: dependencies,
             ),
           ),
         ),
@@ -440,7 +452,6 @@ class _ArtisanCard extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _PurchaseBar extends StatelessWidget {
@@ -529,5 +540,4 @@ class _PurchaseBar extends StatelessWidget {
       ),
     );
   }
-
 }

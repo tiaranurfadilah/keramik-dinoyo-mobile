@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../data/dummy_data.dart';
+import '../core/utils/formatters.dart';
+import '../features/products/domain/entities/product.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 

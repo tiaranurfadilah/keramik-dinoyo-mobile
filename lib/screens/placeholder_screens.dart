@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../services/auth_service.dart';
+import '../app/app_dependencies.dart';
 import '../theme/app_theme.dart';
 import 'login_screen.dart';
 import 'pengaturan_akun_screen.dart';
@@ -54,7 +54,9 @@ class PlaceholderScreen extends StatelessWidget {
 }
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  final AppDependencies dependencies;
+
+  const ProfileScreen({super.key, required this.dependencies});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -63,12 +65,9 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
-    final auth = AuthService.instance;
-    final name =
-        auth.currentName.trim().isEmpty ? 'Pengunjung' : auth.currentName;
-    final email = auth.currentEmail.isEmpty
-        ? 'Email belum ditambahkan'
-        : auth.currentEmail;
+    final user = widget.dependencies.auth.currentUser;
+    final name = user.name.trim().isEmpty ? 'Pengunjung' : user.name;
+    final email = user.email.isEmpty ? 'Email belum ditambahkan' : user.email;
     final initial = name[0].toUpperCase();
 
     return SafeArea(
@@ -269,18 +268,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  void _logout(BuildContext context) {
-    AuthService.instance.logout();
+  Future<void> _logout(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    String? errorMessage;
+    try {
+      await widget.dependencies.auth.logout();
+    } catch (error) {
+      errorMessage = error.toString().replaceFirst('Exception: ', '');
+    }
+
+    if (!context.mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      MaterialPageRoute(
+        builder: (_) => LoginScreen(dependencies: widget.dependencies),
+      ),
       (route) => false,
     );
+    if (errorMessage != null) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage)));
+    }
   }
 
   Future<void> _openAccountSettings() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const PengaturanAkunScreen(),
+        builder: (_) => PengaturanAkunScreen(dependencies: widget.dependencies),
       ),
     );
     if (mounted) setState(() {});

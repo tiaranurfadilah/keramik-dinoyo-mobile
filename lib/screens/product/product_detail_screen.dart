@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../data/dummy_data.dart';
-import '../theme/app_theme.dart';
-import '../widgets/common_widgets.dart';
-import 'detail_studio_toko.dart';
-import 'hubungi_kontak.dart';
+import '../../data/dummy_data.dart';
+import '../../data/repositories/catalog_repository.dart';
+import '../../theme/app_theme.dart';
+import '../../viewmodels/product_detail_viewmodel.dart';
+import '../../widgets/common_widgets.dart';
+import '../explore/detail_studio_toko.dart';
+import '../profile/hubungi_kontak.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
@@ -13,7 +16,39 @@ class ProductDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Provider<ProductDetailViewModel>(
+      create: (ctx) => ProductDetailViewModel(
+        product: product,
+        catalog: ctx.read<CatalogRepository>(),
+      ),
+      child: const _ProductDetailView(),
+    );
+  }
+}
+
+IconData _specIcon(SpecKind kind) {
+  switch (kind) {
+    case SpecKind.material:
+      return Icons.landscape_outlined;
+    case SpecKind.capacity:
+      return Icons.local_cafe_outlined;
+    case SpecKind.finishing:
+      return Icons.brush_outlined;
+    case SpecKind.character:
+      return Icons.tune_outlined;
+  }
+}
+
+class _ProductDetailView extends StatelessWidget {
+  const _ProductDetailView();
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.read<ProductDetailViewModel>();
+    final product = vm.product;
+
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
@@ -32,19 +67,13 @@ class ProductDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _ProductHero(product: product),
+            _Hero(vm: vm),
             const SizedBox(height: 20),
-            _ProductSummary(product: product),
+            _Summary(vm: vm),
             const SizedBox(height: 10),
             Text(
-              product.name == 'Mug Dinoyo'
-                  ? 'Dibuat dengan teknik handmade oleh pengrajin lokal Dinoyo.'
-                  : 'Dibuat dengan teliti oleh pengrajin lokal Dinoyo.',
-              style: AppText.sans(
-                size: 17,
-                color: AppColors.primary,
-                height: 1.5,
-              ),
+              vm.tagline,
+              style: AppText.sans(size: 17, color: AppColors.primary, height: 1.5),
             ),
             const SizedBox(height: 10),
             Container(
@@ -56,94 +85,34 @@ class ProductDetailScreen extends StatelessWidget {
               ),
               child: Text(
                 product.description,
-                style: AppText.sans(
-                  size: 15,
-                  color: AppColors.brown,
-                  height: 1.65,
-                ),
+                style: AppText.sans(size: 15, color: AppColors.brown, height: 1.65),
               ),
             ),
-            const SizedBox(height: 30),
-            _sectionTitle('Detail', trailing: 'SPESIFIKASI FISIK'),
-            const SizedBox(height: 12),
-            _SpecificationGrid(product: product),
             const SizedBox(height: 28),
-            _sectionTitle(
-              'Dibuat oleh',
-              trailing: 'Mitra Terverifikasi',
-              trailingColor: AppColors.sageDark,
-              verified: true,
-            ),
+            Text('Detail', style: AppText.sans(size: 21, weight: FontWeight.w700)),
             const SizedBox(height: 12),
-            _ArtisanCard(product: product),
-            const SizedBox(height: 26),
-            Center(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.handshake_outlined,
-                    size: 17,
-                    color: AppColors.brown,
-                  ),
-                  const SizedBox(width: 7),
-                  Text(
-                    'KAMPUNG KERAMIK DINOYO  •  WARISAN KRIYA',
-                    style: AppText.sans(
-                      size: 10,
-                      weight: FontWeight.w800,
-                      color: AppColors.brown,
-                      letterSpacing: 0.7,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            _SpecGrid(specs: vm.specs),
+            const SizedBox(height: 28),
+            Text('Dibuat oleh', style: AppText.sans(size: 21, weight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            _ArtisanCard(vm: vm),
           ],
         ),
       ),
-      bottomNavigationBar: _PurchaseBar(product: product),
-    );
-  }
-
-  Widget _sectionTitle(
-    String title, {
-    required String trailing,
-    Color trailingColor = AppColors.brown,
-    bool verified = false,
-  }) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(title,
-              style: AppText.sans(size: 21, weight: FontWeight.w700)),
-        ),
-        if (verified) ...[
-          const Icon(Icons.verified_outlined,
-              size: 16, color: AppColors.sageDark),
-          const SizedBox(width: 4),
-        ],
-        Text(
-          trailing,
-          style: AppText.sans(
-            size: 11,
-            weight: FontWeight.w800,
-            color: trailingColor,
-            letterSpacing: 0.5,
-          ),
-        ),
-      ],
+      bottomNavigationBar: _PurchaseBar(vm: vm),
     );
   }
 }
 
-class _ProductHero extends StatelessWidget {
-  final Product product;
+class _Hero extends StatelessWidget {
+  final ProductDetailViewModel vm;
 
-  const _ProductHero({required this.product});
+  const _Hero({required this.vm});
 
   @override
   Widget build(BuildContext context) {
+    final product = vm.product;
+
     final fallback = switch (product.name) {
       'Mug Dinoyo' => (const Color(0xFFE9D4C0), Icons.local_cafe_outlined),
       'Vas Meja' => (const Color(0xFFE7E1D7), Icons.yard_outlined),
@@ -169,28 +138,14 @@ class _ProductHero extends StatelessWidget {
               top: 16,
               left: 16,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
                   color: AppColors.background,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      product.limitedBatch
-                          ? Icons.local_fire_department
-                          : Icons.storefront_outlined,
-                      size: 17,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      product.limitedBatch ? 'BATCH TERBATAS' : 'KARYA LOKAL',
-                      style: AppText.sans(size: 11, weight: FontWeight.w800),
-                    ),
-                  ],
+                child: Text(
+                  vm.badgeText,
+                  style: AppText.sans(size: 12, weight: FontWeight.w800),
                 ),
               ),
             ),
@@ -201,10 +156,10 @@ class _ProductHero extends StatelessWidget {
   }
 }
 
-class _ProductSummary extends StatelessWidget {
-  final Product product;
+class _Summary extends StatelessWidget {
+  final ProductDetailViewModel vm;
 
-  const _ProductSummary({required this.product});
+  const _Summary({required this.vm});
 
   @override
   Widget build(BuildContext context) {
@@ -213,21 +168,12 @@ class _ProductSummary extends StatelessWidget {
         const Icon(Icons.star, size: 19, color: AppColors.primary),
         const SizedBox(width: 6),
         Text(
-          product.rating.toStringAsFixed(1),
+          vm.ratingText,
           style: AppText.sans(size: 16, weight: FontWeight.w700),
         ),
         const SizedBox(width: 8),
-        Container(
-          width: 5,
-          height: 5,
-          decoration: const BoxDecoration(
-            color: AppColors.peach,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: 8),
         Text(
-          '${product.ratingCount} apresiasi',
+          vm.appreciationText,
           style: AppText.sans(size: 14, color: AppColors.brown),
         ),
         const Spacer(),
@@ -243,7 +189,7 @@ class _ProductSummary extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppText.sans(
-                size: 10,
+                size: 11,
                 weight: FontWeight.w800,
                 color: AppColors.sageDark,
               ),
@@ -255,20 +201,13 @@ class _ProductSummary extends StatelessWidget {
   }
 }
 
-class _SpecificationGrid extends StatelessWidget {
-  final Product product;
+class _SpecGrid extends StatelessWidget {
+  final List<ProductSpec> specs;
 
-  const _SpecificationGrid({required this.product});
+  const _SpecGrid({required this.specs});
 
   @override
   Widget build(BuildContext context) {
-    final specs = [
-      (Icons.landscape_outlined, 'MATERIAL', product.material),
-      (Icons.local_cafe_outlined, 'KAPASITAS', product.capacity),
-      (Icons.brush_outlined, 'FINISHING', product.finishing),
-      (Icons.tune_outlined, 'KARAKTER', product.character),
-    ];
-
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -281,6 +220,7 @@ class _SpecificationGrid extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final spec = specs[index];
+
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
@@ -297,21 +237,16 @@ class _SpecificationGrid extends StatelessWidget {
                   color: AppColors.background,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(spec.$1, size: 18, color: AppColors.primary),
+                child: Icon(_specIcon(spec.kind), size: 18, color: AppColors.primary),
               ),
               const Spacer(),
               Text(
-                spec.$2,
-                style: AppText.sans(
-                  size: 10,
-                  weight: FontWeight.w800,
-                  color: AppColors.brown,
-                  letterSpacing: 0.4,
-                ),
+                spec.label,
+                style: AppText.sans(size: 12, color: AppColors.brown),
               ),
               const SizedBox(height: 3),
               Text(
-                spec.$3,
+                spec.value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.sans(size: 15, weight: FontWeight.w700),
@@ -325,12 +260,14 @@ class _SpecificationGrid extends StatelessWidget {
 }
 
 class _ArtisanCard extends StatelessWidget {
-  final Product product;
+  final ProductDetailViewModel vm;
 
-  const _ArtisanCard({required this.product});
+  const _ArtisanCard({required this.vm});
 
   @override
   Widget build(BuildContext context) {
+    final product = vm.product;
+
     return Material(
       color: AppColors.field,
       borderRadius: BorderRadius.circular(24),
@@ -370,20 +307,18 @@ class _ArtisanCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          product.shopName,
+                          vm.studio.displayName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style:
-                              AppText.sans(size: 17, weight: FontWeight.w800),
+                          style: AppText.sans(size: 17, weight: FontWeight.w800),
                         ),
                         const SizedBox(height: 5),
                         Row(
                           children: [
-                            const Icon(Icons.star,
-                                size: 15, color: AppColors.primary),
+                            const Icon(Icons.star, size: 15, color: AppColors.primary),
                             const SizedBox(width: 3),
                             Text(
-                              product.rating.toStringAsFixed(1),
+                              vm.ratingText,
                               style: AppText.sans(
                                 size: 12,
                                 weight: FontWeight.w700,
@@ -401,8 +336,7 @@ class _ArtisanCard extends StatelessWidget {
                                 'Dinoyo, Malang',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppText.sans(
-                                    size: 12, color: AppColors.brown),
+                                style: AppText.sans(size: 12, color: AppColors.brown),
                               ),
                             ),
                           ],
@@ -415,14 +349,13 @@ class _ArtisanCard extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 'Mendedikasikan karya keramik khas Dinoyo dengan teknik tradisional.',
-                style: AppText.sans(
-                    size: 13, color: AppColors.brown, height: 1.45),
+                style: AppText.sans(size: 13, color: AppColors.brown, height: 1.45),
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
                   Text(
-                    'Lihat Pengrajin',
+                    'Lihat pengrajin',
                     style: AppText.sans(
                       size: 14,
                       weight: FontWeight.w700,
@@ -430,8 +363,7 @@ class _ArtisanCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(Icons.arrow_forward,
-                      size: 17, color: AppColors.primary),
+                  const Icon(Icons.arrow_forward, size: 17, color: AppColors.primary),
                 ],
               ),
             ],
@@ -440,13 +372,12 @@ class _ArtisanCard extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _PurchaseBar extends StatelessWidget {
-  final Product product;
+  final ProductDetailViewModel vm;
 
-  const _PurchaseBar({required this.product});
+  const _PurchaseBar({required this.vm});
 
   @override
   Widget build(BuildContext context) {
@@ -472,20 +403,15 @@ class _PurchaseBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'KARYA ASLI DINOYO',
-                    style: AppText.sans(
-                      size: 10,
-                      weight: FontWeight.w800,
-                      color: AppColors.brown,
-                      letterSpacing: 0.5,
-                    ),
+                    'Harga',
+                    style: AppText.sans(size: 12, color: AppColors.brown),
                   ),
                   const SizedBox(height: 2),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      formatRupiah(product.price),
+                      vm.priceText,
                       style: AppText.sans(size: 25, weight: FontWeight.w800),
                     ),
                   ),
@@ -494,13 +420,12 @@ class _PurchaseBar extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              flex: 1,
               child: SizedBox(
                 height: 52,
                 child: ElevatedButton.icon(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => ArtisanContactScreen(product: product),
+                      builder: (_) => ArtisanContactScreen(product: vm.product),
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
@@ -512,7 +437,7 @@ class _PurchaseBar extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.chat_outlined, size: 19),
                   label: Text(
-                    'Hubungi Pengrajin',
+                    'Hubungi pengrajin',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.sans(
@@ -529,5 +454,4 @@ class _PurchaseBar extends StatelessWidget {
       ),
     );
   }
-
 }

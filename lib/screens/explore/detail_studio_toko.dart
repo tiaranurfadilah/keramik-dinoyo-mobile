@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:provider/provider.dart';
 
-import '../data/dummy_data.dart';
-import '../theme/app_theme.dart';
-import '../widgets/common_widgets.dart';
-import 'hubungi_kontak.dart';
-import 'product_detail_screen.dart';
+import '../../data/dummy_data.dart';
+import '../../data/models/workshop.dart';
+import '../../data/repositories/catalog_repository.dart';
+import '../../data/repositories/workshop_repository.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/formatters.dart' show rupiah;
+import '../../viewmodels/studio_viewmodel.dart';
+import '../../widgets/common_widgets.dart';
+import '../kegiatan/detail_workshop_screen.dart';
+import '../product/product_detail_screen.dart';
+import '../profile/hubungi_kontak.dart';
 
 class DetailStudioTokoScreen extends StatelessWidget {
   final String artisanName;
@@ -18,45 +23,71 @@ class DetailStudioTokoScreen extends StatelessWidget {
     this.selectedProduct,
   });
 
-  String get _displayName => switch (artisanName) {
-        'Studio Pak Slamet' => 'Studio Pak Slamet Riyadi',
-        _ => artisanName,
-      };
-
-  bool get _isPakSlametStudio => artisanName == 'Studio Pak Slamet';
-
-  List<Product> get _studioProducts =>
-      products.where((product) => product.shopName == artisanName).toList();
-
-  double get _rating {
-    if (_studioProducts.isEmpty) return selectedProduct?.rating ?? 0;
-    final totalReviews = _studioProducts.fold<int>(
-      0,
-      (total, product) => total + product.ratingCount,
+  @override
+  Widget build(BuildContext context) {
+    return Provider<StudioViewModel>(
+      create: (ctx) => StudioViewModel(
+        artisanName: artisanName,
+        selectedProduct: selectedProduct,
+        catalog: ctx.read<CatalogRepository>(),
+        workshops: ctx.read<WorkshopRepository>(),
+      ),
+      child: const _StudioView(),
     );
-    if (totalReviews == 0) return _studioProducts.first.rating;
-    final weightedRating = _studioProducts.fold<double>(
-      0,
-      (total, product) => total + product.rating * product.ratingCount,
-    );
-    return weightedRating / totalReviews;
+  }
+}
+
+class _StudioView extends StatelessWidget {
+  const _StudioView();
+
+  void _snack(BuildContext context, String text) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
   }
 
-  int get _reviewCount => _studioProducts.fold<int>(
-      0, (total, product) => total + product.ratingCount);
+  Future<void> _copy(BuildContext context) async {
+    await context.read<StudioViewModel>().copyInfo();
 
-  Product? get _contactProduct =>
-      selectedProduct ??
-      (_studioProducts.isNotEmpty ? _studioProducts.first : null);
+    if (!context.mounted) return;
+    _snack(context, 'Info studio berhasil disalin.');
+  }
+
+  Future<void> _openMap(BuildContext context) async {
+    final ok = await context.read<StudioViewModel>().openMap();
+
+    if (!ok && context.mounted) {
+      _snack(context, 'Tidak dapat membuka peta studio.');
+    }
+  }
+
+  void _contact(BuildContext context, StudioViewModel vm) {
+    final product = vm.contactProduct;
+
+    if (product == null) {
+      _snack(context, 'Studio ini belum punya karya untuk ditanyakan.');
+      return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ArtisanContactScreen(product: product),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final vm = context.read<StudioViewModel>();
+    final workshop = vm.workshop;
+
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         title: Text(
-          'Detail Studio Toko',
+          'Detail Studio',
           style: AppText.sans(size: 19, weight: FontWeight.w700),
         ),
         leading: IconButton(
@@ -67,7 +98,7 @@ class DetailStudioTokoScreen extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Salin info studio',
-            onPressed: () => _copyStudioInfo(context),
+            onPressed: () => _copy(context),
             icon: const Icon(Icons.share_outlined, color: AppColors.ink),
           ),
           const SizedBox(width: 6),
@@ -78,23 +109,26 @@ class DetailStudioTokoScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildStudioHero(context),
+            _buildHero(context, vm),
             const SizedBox(height: 22),
-            _buildAbout(),
+            _buildAbout(vm),
             const SizedBox(height: 26),
-            _buildProducts(context),
+            _buildProducts(context, vm),
+            if (workshop != null) ...[
+              const SizedBox(height: 22),
+              _buildWorkshop(context, workshop),
+            ],
             const SizedBox(height: 22),
-            _buildWorkshop(context),
-            const SizedBox(height: 22),
-            _buildReviews(),
+            _buildReviews(vm),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildStudioHero(BuildContext context) {
-    final contactProduct = _contactProduct;
+  Widget _buildHero(BuildContext context, StudioViewModel vm) {
+    final studio = vm.studio;
+
     return Container(
       decoration: BoxDecoration(
         color: AppColors.field,
@@ -128,23 +162,9 @@ class DetailStudioTokoScreen extends StatelessWidget {
                       color: AppColors.background,
                       borderRadius: BorderRadius.circular(18),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.workspace_premium,
-                          size: 15,
-                          color: AppColors.primary,
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          _isPakSlametStudio
-                              ? 'MAESTRO DINOYO'
-                              : 'PENGRAJIN DINOYO',
-                          style:
-                              AppText.sans(size: 10, weight: FontWeight.w800),
-                        ),
-                      ],
+                    child: Text(
+                      studio.label,
+                      style: AppText.sans(size: 11, weight: FontWeight.w800),
                     ),
                   ),
                 ),
@@ -160,29 +180,17 @@ class DetailStudioTokoScreen extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 6,
                   children: [
-                    if (_isPakSlametStudio)
-                      const _InfoPill(
-                        label: 'Generasi ke-2',
-                        color: AppColors.sage,
-                        foreground: AppColors.sageDark,
-                        icon: Icons.history_edu_outlined,
-                      )
-                    else
-                      const _InfoPill(
-                        label: 'Koleksi Lokal',
-                        color: AppColors.sage,
-                        foreground: AppColors.sageDark,
+                    for (var i = 0; i < studio.chips.length; i++)
+                      _InfoPill(
+                        label: studio.chips[i],
+                        color: i == 0 ? AppColors.sage : const Color(0xFFEFE7DF),
+                        foreground: i == 0 ? AppColors.sageDark : AppColors.brown,
                       ),
-                    _InfoPill(
-                      label: _isPakSlametStudio ? 'Est. 1984' : 'Sentra Dinoyo',
-                      color: const Color(0xFFEFE7DF),
-                      foreground: AppColors.brown,
-                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  _displayName,
+                  studio.displayName,
                   style: AppText.sans(size: 21, weight: FontWeight.w800),
                 ),
                 const SizedBox(height: 6),
@@ -194,8 +202,7 @@ class DetailStudioTokoScreen extends StatelessWidget {
                     _MetaItem(
                       icon: Icons.star,
                       iconColor: AppColors.primary,
-                      text:
-                          '${_rating.toStringAsFixed(1)} ($_reviewCount ulasan)',
+                      text: vm.ratingText,
                     ),
                     const _MetaItem(
                       icon: Icons.place_outlined,
@@ -206,7 +213,7 @@ class DetailStudioTokoScreen extends StatelessWidget {
                 const SizedBox(height: 7),
                 const _MetaItem(
                   icon: Icons.access_time,
-                  text: '08.00–17.00 WIB',
+                  text: '08.00\u201317.00 WIB',
                 ),
                 const SizedBox(height: 14),
                 Row(
@@ -216,16 +223,7 @@ class DetailStudioTokoScreen extends StatelessWidget {
                         label: 'Hubungi',
                         icon: Icons.message_outlined,
                         primary: true,
-                        onTap: contactProduct == null
-                            ? () =>
-                                _showUnavailable(context, 'Kontak pengrajin')
-                            : () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => ArtisanContactScreen(
-                                      product: contactProduct,
-                                    ),
-                                  ),
-                                ),
+                        onTap: () => _contact(context, vm),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -246,8 +244,11 @@ class DetailStudioTokoScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAbout() {
+  Widget _buildAbout(StudioViewModel vm) {
+    final studio = vm.studio;
+
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -256,65 +257,38 @@ class DetailStudioTokoScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 7,
-                height: 7,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Tentang Pengrajin',
-                style: AppText.sans(size: 18, weight: FontWeight.w700),
-              ),
-            ],
+          Text(
+            'Tentang pengrajin',
+            style: AppText.sans(size: 18, weight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Text(
-            _isPakSlametStudio
-                ? '$_displayName adalah pengrajin lokal Dinoyo yang menghasilkan '
-                    'karya keramik handmade. Studio ini melestarikan teknik putar '
-                    'tradisional dengan tanah liat lokal dan pembakaran tungku.'
-                : '$_displayName adalah toko keramik di sentra Dinoyo. Jelajahi '
-                    'koleksi karya yang tersedia dan hubungi pengrajin untuk '
-                    'menanyakan informasi lebih lanjut.',
-            style: AppText.sans(
-              size: 14,
-              color: AppColors.brown,
-              height: 1.55,
-            ),
+            studio.about,
+            style: AppText.sans(size: 14, color: AppColors.brown, height: 1.55),
           ),
-          const SizedBox(height: 10),
-          if (_isPakSlametStudio)
-            const Wrap(
+          if (studio.features.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                _InfoPill(
-                  label: 'Tungku Kayu 1200°C',
-                  color: Color(0xFFECE8E3),
-                  foreground: AppColors.ink,
-                  icon: Icons.local_fire_department_outlined,
-                ),
-                _InfoPill(
-                  label: 'Kaolin Alami Dinoyo',
-                  color: Color(0xFFECE8E3),
-                  foreground: AppColors.ink,
-                  icon: Icons.eco_outlined,
-                ),
+                for (final f in studio.features)
+                  _InfoPill(
+                    label: f,
+                    color: const Color(0xFFECE8E3),
+                    foreground: AppColors.ink,
+                  ),
               ],
             ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildProducts(BuildContext context) {
-    final studioProducts = _studioProducts;
+  Widget _buildProducts(BuildContext context, StudioViewModel vm) {
+    final items = vm.products;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -326,7 +300,7 @@ class DetailStudioTokoScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Karya Studio',
+                    'Karya studio',
                     style: AppText.sans(size: 19, weight: FontWeight.w800),
                   ),
                   const SizedBox(height: 2),
@@ -338,7 +312,7 @@ class DetailStudioTokoScreen extends StatelessWidget {
               ),
             ),
             Text(
-              '${studioProducts.length} Koleksi',
+              '${items.length} koleksi',
               style: AppText.sans(
                 size: 12,
                 weight: FontWeight.w700,
@@ -348,13 +322,25 @@ class DetailStudioTokoScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        if (studioProducts.isEmpty)
-          _emptyCollection()
+        if (items.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Text(
+              'Studio ini belum menambahkan karya.',
+              textAlign: TextAlign.center,
+              style: AppText.sans(size: 13, color: AppColors.brown),
+            ),
+          )
         else
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: studioProducts.length,
+            itemCount: items.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               crossAxisSpacing: 10,
@@ -362,11 +348,10 @@ class DetailStudioTokoScreen extends StatelessWidget {
               mainAxisExtent: 224,
             ),
             itemBuilder: (context, index) => _StudioProductCard(
-              product: studioProducts[index],
+              product: items[index],
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) =>
-                      ProductDetailScreen(product: studioProducts[index]),
+                  builder: (_) => ProductDetailScreen(product: items[index]),
                 ),
               ),
             ),
@@ -375,23 +360,7 @@ class DetailStudioTokoScreen extends StatelessWidget {
     );
   }
 
-  Widget _emptyCollection() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Text(
-        'Koleksi studio belum tersedia.',
-        textAlign: TextAlign.center,
-        style: AppText.sans(size: 13, color: AppColors.brown),
-      ),
-    );
-  }
-
-  Widget _buildWorkshop(BuildContext context) {
+  Widget _buildWorkshop(BuildContext context, Workshop workshop) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -402,24 +371,17 @@ class DetailStudioTokoScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.palette_outlined, size: 17, color: Colors.white),
-              const SizedBox(width: 6),
-              Text(
-                'WORKSHOP LANGSUNG',
-                style: AppText.sans(
-                  size: 10,
-                  weight: FontWeight.w800,
-                  color: Colors.white,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ],
+          Text(
+            'Workshop di studio ini',
+            style: AppText.sans(
+              size: 12,
+              weight: FontWeight.w700,
+              color: Colors.white,
+            ),
           ),
           const SizedBox(height: 5),
           Text(
-            'Workshop Studio',
+            workshop.title,
             style: AppText.sans(
               size: 19,
               weight: FontWeight.w800,
@@ -428,12 +390,25 @@ class DetailStudioTokoScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Belajar membuat keramik langsung bersama pengrajin studio.',
+            workshop.summary,
             style: AppText.sans(size: 14, color: Colors.white, height: 1.45),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
+          Text(
+            '${workshop.duration} \u00B7 ${rupiah(workshop.price)} per orang',
+            style: AppText.sans(
+              size: 13,
+              weight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 12),
           TextButton.icon(
-            onPressed: () => _showUnavailable(context, 'Informasi workshop'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => DetailWorkshopScreen(workshop: workshop),
+              ),
+            ),
             style: TextButton.styleFrom(
               backgroundColor: AppColors.background,
               foregroundColor: AppColors.primary,
@@ -442,7 +417,7 @@ class DetailStudioTokoScreen extends StatelessWidget {
             ),
             icon: const Icon(Icons.arrow_forward, size: 16),
             label: Text(
-              'Lihat Workshop',
+              'Lihat workshop',
               style: AppText.sans(
                 size: 13,
                 weight: FontWeight.w700,
@@ -455,7 +430,7 @@ class DetailStudioTokoScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildReviews() {
+  Widget _buildReviews(StudioViewModel vm) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -463,14 +438,14 @@ class DetailStudioTokoScreen extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Ulasan Pengunjung',
+                'Ulasan pengunjung',
                 style: AppText.sans(size: 18, weight: FontWeight.w800),
               ),
             ),
             const Icon(Icons.star, size: 18, color: AppColors.primary),
             const SizedBox(width: 3),
             Text(
-              _rating.toStringAsFixed(1),
+              vm.rating.toStringAsFixed(1),
               style: AppText.sans(size: 17, weight: FontWeight.w800),
             ),
             Text('/5', style: AppText.sans(size: 12, color: AppColors.muted)),
@@ -478,66 +453,19 @@ class DetailStudioTokoScreen extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Container(
+          width: double.infinity,
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(18),
           ),
-          child: Row(
-            children: [
-              const Icon(Icons.verified_outlined, color: AppColors.sageDark),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Rating dirangkum dari $_reviewCount ulasan pada koleksi studio.',
-                  style: AppText.sans(
-                    size: 13,
-                    color: AppColors.brown,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-            ],
+          child: Text(
+            'Rating dirangkum dari ${vm.reviewCount} ulasan pada koleksi studio.',
+            style: AppText.sans(size: 13, color: AppColors.brown, height: 1.4),
           ),
         ),
       ],
     );
-  }
-
-  Future<void> _copyStudioInfo(BuildContext context) async {
-    await Clipboard.setData(
-      ClipboardData(
-        text: '$_displayName - Kampung Keramik Dinoyo, Malang',
-      ),
-    );
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Info studio berhasil disalin.')),
-      );
-  }
-
-  Future<void> _openMap(BuildContext context) async {
-    final uri = Uri.https('www.google.com', '/maps/search/', {
-      'api': '1',
-      'query': 'Kampung Keramik Dinoyo Malang',
-    });
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!context.mounted || opened) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Tidak dapat membuka peta studio.')),
-      );
-  }
-
-  void _showUnavailable(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text('$feature belum tersedia saat ini.')),
-      );
   }
 }
 
@@ -545,13 +473,11 @@ class _InfoPill extends StatelessWidget {
   final String label;
   final Color color;
   final Color foreground;
-  final IconData? icon;
 
   const _InfoPill({
     required this.label,
     required this.color,
     required this.foreground,
-    this.icon,
   });
 
   @override
@@ -562,22 +488,9 @@ class _InfoPill extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(18),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 13, color: foreground),
-            const SizedBox(width: 4),
-          ],
-          Text(
-            label,
-            style: AppText.sans(
-              size: 10,
-              weight: FontWeight.w700,
-              color: foreground,
-            ),
-          ),
-        ],
+      child: Text(
+        label,
+        style: AppText.sans(size: 11, weight: FontWeight.w700, color: foreground),
       ),
     );
   }
@@ -627,15 +540,17 @@ class _HeroButton extends StatelessWidget {
       child: ElevatedButton.icon(
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
-          backgroundColor:
-              primary ? AppColors.primary : const Color(0xFFE9E5E0),
+          backgroundColor: primary ? AppColors.primary : const Color(0xFFE9E5E0),
           foregroundColor: primary ? Colors.white : AppColors.ink,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           shape: const StadiumBorder(),
         ),
-        icon: Icon(icon,
-            size: 17, color: primary ? Colors.white : AppColors.primary),
+        icon: Icon(
+          icon,
+          size: 17,
+          color: primary ? Colors.white : AppColors.primary,
+        ),
         label: Text(
           label,
           style: AppText.sans(
@@ -691,7 +606,7 @@ class _StudioProductCard extends StatelessWidget {
                       child: Text(
                         product.category,
                         style: AppText.sans(
-                          size: 9,
+                          size: 10,
                           weight: FontWeight.w700,
                           color: AppColors.brown,
                         ),
@@ -713,12 +628,10 @@ class _StudioProductCard extends StatelessWidget {
                           product.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style:
-                              AppText.sans(size: 13, weight: FontWeight.w700),
+                          style: AppText.sans(size: 13, weight: FontWeight.w700),
                         ),
                       ),
-                      const Icon(Icons.star,
-                          size: 13, color: AppColors.primary),
+                      const Icon(Icons.star, size: 13, color: AppColors.primary),
                       const SizedBox(width: 2),
                       Text(
                         product.rating.toStringAsFixed(1),

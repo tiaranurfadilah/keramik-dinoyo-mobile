@@ -16,6 +16,9 @@ import 'package:keramik_dinoyo_mobile/features/workshops/screens/ulasan_anda_scr
 import 'package:keramik_dinoyo_mobile/features/catalog/screens/product/product_detail_screen.dart';
 import 'package:keramik_dinoyo_mobile/features/home/screens/cari_keramik_sheet.dart';
 import 'package:keramik_dinoyo_mobile/features/home/screens/cerita_dinoyo_screen.dart';
+import 'package:keramik_dinoyo_mobile/features/ai_assistant/viewmodels/dinoyo_ai_viewmodel.dart';
+import 'package:keramik_dinoyo_mobile/features/ai_assistant/widgets/dinoyo_ai_chat_sheet.dart';
+import 'package:keramik_dinoyo_mobile/features/ai_assistant/widgets/dinoyo_ai_floating_button.dart';
 
 class HomeScreen extends StatelessWidget {
   /// Pindah tab bawah (0 Home, 1 Jelajah, 2 Kegiatan, 3 Profil).
@@ -84,6 +87,25 @@ class _HomeView extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (_) => const CariKeramikSheet(),
+    );
+  }
+
+  void _openDinoyoAi(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.86,
+        minChildSize: 0.55,
+        maxChildSize: 0.96,
+        builder: (context, scrollController) => ChangeNotifierProvider(
+          create: (_) => DinoyoAiViewModel(),
+          child: DinoyoAiChatSheet(scrollController: scrollController),
+        ),
+      ),
     );
   }
 
@@ -177,55 +199,72 @@ class _HomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<HomeViewModel>();
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.only(top: 12, bottom: 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _pad(_buildTopBar(context, vm)),
-            const SizedBox(height: 18),
-            _pad(
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Halo, ${vm.firstName}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.sans(size: 26, weight: FontWeight.w800),
+    return Stack(
+      children: [
+        SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(top: 12, bottom: 120),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _pad(_buildTopBar(context, vm)),
+                const SizedBox(height: 18),
+                _pad(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Halo, ${vm.firstName}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.sans(
+                          size: 26,
+                          weight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Yuk, kenal lebih dekat dengan Kampung Keramik Dinoyo.',
+                        style: AppText.sans(
+                          size: 15,
+                          color: AppColors.brown,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Yuk, kenal lebih dekat dengan Kampung Keramik Dinoyo.',
-                    style: AppText.sans(
-                      size: 15,
-                      color: AppColors.brown,
-                      height: 1.45,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 20),
+                _pad(_buildHero()),
+                const SizedBox(height: 28),
+                _buildActivities(context),
+                const SizedBox(height: 28),
+                _buildHighlights(context, vm),
+                const SizedBox(height: 20),
+                _pad(_buildStoryCard(context)),
+                const SizedBox(height: 28),
+                _buildProducts(context, vm),
+                const SizedBox(height: 28),
+                _pad(_buildSearchCard(context)),
+                const SizedBox(height: 16),
+                _pad(_buildRatingCard(context, vm)),
+                const SizedBox(height: 16),
+                _pad(_buildVisitCard(context)),
+              ],
             ),
-            const SizedBox(height: 20),
-            _pad(_buildHero()),
-            const SizedBox(height: 28),
-            _buildActivities(context),
-            const SizedBox(height: 28),
-            _buildHighlights(context, vm),
-            const SizedBox(height: 20),
-            _pad(_buildStoryCard(context)),
-            const SizedBox(height: 28),
-            _buildProducts(context, vm),
-            const SizedBox(height: 28),
-            _pad(_buildSearchCard(context)),
-            const SizedBox(height: 16),
-            _pad(_buildRatingCard(context, vm)),
-            const SizedBox(height: 16),
-            _pad(_buildVisitCard(context)),
-          ],
+          ),
         ),
-      ),
+        Positioned(
+          right: 18,
+          bottom: 14,
+          child: SafeArea(
+            top: false,
+            child: DinoyoAiFloatingButton(
+              onPressed: () => _openDinoyoAi(context),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

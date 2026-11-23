@@ -5,7 +5,7 @@ import 'package:keramik_dinoyo_mobile/core/network/api_client.dart';
 import 'package:keramik_dinoyo_mobile/core/storage/token_storage.dart';
 import 'package:keramik_dinoyo_mobile/features/auth/data/repositories/auth_repository.dart';
 import 'package:keramik_dinoyo_mobile/features/auth/data/services/auth_service.dart';
-import 'package:keramik_dinoyo_mobile/features/auth/screens/intro_slider_screen.dart';
+import 'package:keramik_dinoyo_mobile/features/auth/screens/splash_screen.dart';
 import 'package:keramik_dinoyo_mobile/features/auth/viewmodels/auth_viewmodel.dart';
 import 'package:keramik_dinoyo_mobile/features/catalog/data/repositories/catalog_repository.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/data/repositories/workshop_repository.dart';
@@ -42,7 +42,7 @@ class KeramikDinoyoApp extends StatelessWidget {
         title: 'Kampung Keramik Dinoyo',
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
-        home: const IntroSliderScreen(),
+        home: const SplashScreen(),
       ),
     );
   }

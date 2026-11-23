@@ -32,8 +32,12 @@ class ApiClient {
     return _send('GET', path, queryParameters: queryParameters);
   }
 
-  Future<Object?> post(String path, {Object? body}) {
-    return _send('POST', path, body: body);
+  Future<Object?> post(
+    String path, {
+    Object? body,
+    Duration? timeout,
+  }) {
+    return _send('POST', path, body: body, timeout: timeout);
   }
 
   Future<Object?> put(String path, {Object? body}) {
@@ -53,6 +57,7 @@ class ApiClient {
     String path, {
     Map<String, Object?> queryParameters = const {},
     Object? body,
+    Duration? timeout,
   }) async {
     if (_baseUrl == null) {
       throw ApiException(ApiConfig.configurationError);
@@ -79,11 +84,12 @@ class ApiClient {
 
     final request = http.Request(method, uri)..headers.addAll(headers);
     if (body != null) request.body = jsonEncode(body);
+    final requestTimeout = timeout ?? _timeout;
 
     try {
-      final streamed = await _client.send(request).timeout(_timeout);
+      final streamed = await _client.send(request).timeout(requestTimeout);
       final response =
-          await http.Response.fromStream(streamed).timeout(_timeout);
+          await http.Response.fromStream(streamed).timeout(requestTimeout);
       final decoded = _decodeResponse(response);
 
       if (response.statusCode < 200 || response.statusCode >= 300) {

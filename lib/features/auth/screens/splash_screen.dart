@@ -1,52 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import 'package:keramik_dinoyo_mobile/core/network/api_exception.dart';
 import 'package:keramik_dinoyo_mobile/shared/theme/app_theme.dart';
 import 'package:keramik_dinoyo_mobile/shared/widgets/common_widgets.dart';
-import 'package:keramik_dinoyo_mobile/features/auth/data/repositories/auth_repository.dart';
 import 'login_screen.dart';
-import 'package:keramik_dinoyo_mobile/app/presentation/screens/main_shell.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
-  @override
-  State<SplashScreen> createState() => _SplashScreenState();
-}
-
-class _SplashScreenState extends State<SplashScreen> {
-  bool _isLoading = false;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
-  }
-
-  Future<void> _start() async {
-    if (_isLoading) return;
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-    try {
-      final hasSession = await context.read<AuthRepository>().restoreSession();
-      if (!mounted) return;
-
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => hasSession ? const MainShell() : const LoginScreen(),
-        ),
-      );
-    } on ApiException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-        _error = error.message;
-      });
-    }
+  void _openLogin(BuildContext context) {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+    );
   }
 
   @override
@@ -81,39 +45,52 @@ class _SplashScreenState extends State<SplashScreen> {
               padding: const EdgeInsets.fromLTRB(28, 0, 28, 32),
               child: Column(
                 children: [
-                  const Spacer(flex: 5),
+                  const Spacer(flex: 3),
                   Container(
-                    width: 96,
-                    height: 96,
+                    width: 192,
+                    height: 192,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
                       color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          blurRadius: 0,
+                          spreadRadius: 10,
+                        ),
+                      ],
                     ),
                     alignment: Alignment.center,
-                    child: const LogoMark(size: 62),
+                    child: const LogoMark(size: 124),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 82),
                   Text(
-                    'Kampung Keramik',
+                    'KAMPUNG KERAMIK',
                     textAlign: TextAlign.center,
                     style: AppText.sans(
-                      size: 26,
+                      size: 34,
                       weight: FontWeight.w800,
                       color: AppColors.ink,
                     ),
                   ),
                   Text(
-                    'Dinoyo',
+                    'DINOYO',
                     textAlign: TextAlign.center,
                     style: AppText.sans(
-                      size: 30,
+                      size: 34,
                       weight: FontWeight.w800,
                       color: AppColors.primary,
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: 62,
+                    height: 1,
+                    color: AppColors.ink,
+                  ),
                   const SizedBox(height: 10),
                   Text(
-                    'Dari tanah menjadi cerita',
+                    '“Dari tanah menjadi cerita”',
                     textAlign: TextAlign.center,
                     style: AppText.serif(
                       size: 16,
@@ -122,26 +99,24 @@ class _SplashScreenState extends State<SplashScreen> {
                       color: AppColors.brown,
                     ),
                   ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Eksplorasi Keramik\nTemukan berbagai karya keramik dari pengrajin lokal Dinoyo.',
+                    textAlign: TextAlign.center,
+                    style: AppText.sans(
+                      size: 14,
+                      color: AppColors.brown,
+                      height: 1.25,
+                    ),
+                  ),
                   const Spacer(flex: 6),
                   PrimaryButton(
-                    label: _isLoading
-                        ? 'Memeriksa sesi...'
-                        : _error == null
-                            ? 'Memuat...'
-                            : 'Coba lagi',
-                    height: 50,
-                    fontSize: 16,
-                    isLoading: _isLoading,
-                    onPressed: _isLoading || _error == null ? null : _start,
+                    label: 'Mulai Eksplorasi',
+                    height: 48,
+                    fontSize: 14,
+                    expand: false,
+                    onPressed: () => _openLogin(context),
                   ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      _error!,
-                      textAlign: TextAlign.center,
-                      style: AppText.sans(size: 13, color: AppColors.error),
-                    ),
-                  ],
                 ],
               ),
             ),

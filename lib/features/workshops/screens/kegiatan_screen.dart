@@ -4,11 +4,8 @@ import 'package:provider/provider.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/data/models/workshop.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/data/repositories/workshop_repository.dart';
 import 'package:keramik_dinoyo_mobile/shared/theme/app_theme.dart';
-import 'package:keramik_dinoyo_mobile/core/utils/formatters.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/viewmodels/kegiatan_viewmodel.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/widgets/workshop_widgets.dart';
-import 'package:keramik_dinoyo_mobile/shared/widgets/common_widgets.dart'
-    show BackToHomeButton;
 import 'detail_workshop_screen.dart';
 import 'ulasan_anda_screen.dart';
 
@@ -60,89 +57,75 @@ class _KegiatanView extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.workshopBackground,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        child: Column(
           children: [
-            _Header(onBack: onBack),
-            const SizedBox(height: 18),
-            const Text(
-              'Kegiatan di Dinoyo',
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w800,
-                color: AppColors.workshopText,
-                height: 1.1,
+            KHeader(title: 'Kegiatan', onBack: onBack),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                children: [
+                  Text(
+                    'Kegiatan di Dinoyo',
+                    style: AppText.sans(
+                      size: 32,
+                      weight: FontWeight.w800,
+                      color: AppColors.workshopText,
+                      height: 1.1,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Jadwal workshop yang tersedia dari pengelola.',
+                    style: AppText.sans(
+                      size: 16,
+                      color: AppColors.workshopMuted,
+                      height: 1.5,
+                    ),
+                  ),
+                  if (vm.isLoading && vm.workshops.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(28),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                  if (vm.error != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: Column(
+                        children: [
+                          Text(vm.error!,
+                              style: const TextStyle(color: AppColors.error)),
+                          TextButton(
+                              onPressed: vm.refresh,
+                              child: const Text('Coba lagi')),
+                        ],
+                      ),
+                    ),
+                  for (final w in vm.workshops)
+                    _WorkshopCard(
+                      workshop: w,
+                      onOpen: () =>
+                          _open(context, DetailWorkshopScreen(workshop: w)),
+                    ),
+                  _TourCard(
+                    tour: vm.tour,
+                    onOpenRoute: () => _openRoute(context),
+                  ),
+                  const SizedBox(height: 20),
+                  const _TrustNote(),
+                  const SizedBox(height: 14),
+                  SoftButton(
+                    label: vm.myReviewCount > 0
+                        ? 'Ulasan Anda (${vm.myReviewCount})'
+                        : 'Ulasan Anda',
+                    icon: Icons.rate_review_outlined,
+                    onPressed: () => _open(context, const UlasanAndaScreen()),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              'Jadwal workshop yang tersedia dari pengelola.',
-              style: TextStyle(
-                  fontSize: 16, color: AppColors.workshopMuted, height: 1.5),
-            ),
-            if (vm.isLoading && vm.workshops.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(28),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            if (vm.error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: Column(
-                  children: [
-                    Text(vm.error!, style: const TextStyle(color: AppColors.error)),
-                    TextButton(onPressed: vm.refresh, child: const Text('Coba lagi')),
-                  ],
-                ),
-              ),
-            for (final w in vm.workshops)
-              _WorkshopCard(
-                workshop: w,
-                onOpen: () => _open(context, DetailWorkshopScreen(workshop: w)),
-              ),
-            _TourCard(
-              tour: vm.tour,
-              onOpenRoute: () => _openRoute(context),
-            ),
-            const SizedBox(height: 20),
-            const _TrustNote(),
-            const SizedBox(height: 14),
-            SoftButton(
-              label: vm.myReviewCount > 0
-                  ? 'Ulasan Anda (${vm.myReviewCount})'
-                  : 'Ulasan Anda',
-              icon: Icons.rate_review_outlined,
-              onPressed: () => _open(context, const UlasanAndaScreen()),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  final VoidCallback? onBack;
-
-  const _Header({this.onBack});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        if (onBack != null) ...[
-          BackToHomeButton(onPressed: onBack!),
-          const SizedBox(width: 12),
-        ],
-        const Text(
-          'Kegiatan',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w800,
-            color: AppColors.workshopText,
-          ),
-        ),
-      ],
     );
   }
 }
@@ -223,7 +206,8 @@ class _WorkshopCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _metaRow(w.rating, w.reviewCount, w.duration, 'Harga belum tersedia'),
+                _metaRow(w.rating, w.reviewCount, w.duration,
+                    'Harga belum tersedia'),
                 const SizedBox(height: 10),
                 Text(
                   w.title,

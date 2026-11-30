@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/data/models/workshop.dart';
 import 'package:keramik_dinoyo_mobile/shared/theme/app_theme.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/viewmodels/detail_workshop_viewmodel.dart';
+import 'package:keramik_dinoyo_mobile/features/workshops/screens/daftar_workshop_screen.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/widgets/workshop_widgets.dart';
 
 class DetailWorkshopScreen extends StatelessWidget {
@@ -33,6 +34,17 @@ class _DetailView extends StatelessWidget {
     }
   }
 
+  Future<void> _openRegistrationForm(
+    BuildContext context,
+    Workshop workshop,
+  ) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => DaftarWorkshopScreen(workshop: workshop),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.read<DetailWorkshopViewModel>();
@@ -51,45 +63,62 @@ class _DetailView extends StatelessWidget {
           color: Colors.white,
           border: Border(top: BorderSide(color: AppColors.workshopBorder)),
         ),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 4,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final price = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Biaya Pelatihan',
+                  style: AppText.sans(
+                    size: 13,
+                    color: AppColors.workshopMuted,
+                  ),
+                ),
+                Text(
+                  vm.priceText,
+                  style: AppText.sans(
+                    size: 22,
+                    weight: FontWeight.w800,
+                    color: AppColors.workshopPrimary,
+                  ),
+                ),
+                Text(
+                  'per orang',
+                  style: AppText.sans(
+                    size: 13,
+                    color: AppColors.workshopMuted,
+                  ),
+                ),
+              ],
+            );
+            final action = PrimaryButton(
+              label: 'Form Pendaftaran',
+              icon: Icons.calendar_today_outlined,
+              onPressed: () => _openRegistrationForm(context, w),
+            );
+
+            if (constraints.maxWidth < 380) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'Biaya Pelatihan',
-                    style:
-                        TextStyle(fontSize: 13, color: AppColors.workshopMuted),
-                  ),
-                  Text(
-                    vm.priceText,
-                    style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.workshopPrimary,
-                    ),
-                  ),
-                  const Text(
-                    'per orang',
-                    style:
-                        TextStyle(fontSize: 13, color: AppColors.workshopMuted),
-                  ),
+                  price,
+                  const SizedBox(height: 10),
+                  action,
                 ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              flex: 5,
-              child: PrimaryButton(
-                label: 'Pendaftaran belum tersedia',
-                icon: Icons.calendar_today_outlined,
-                onPressed: null,
-              ),
-            ),
-          ],
+              );
+            }
+
+            return Row(
+              children: [
+                Expanded(flex: 4, child: price),
+                const SizedBox(width: 12),
+                Expanded(flex: 5, child: action),
+              ],
+            );
+          },
         ),
       ),
       body: SafeArea(
@@ -120,9 +149,9 @@ class _DetailView extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     w.title,
-                    style: const TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.w800,
+                    style: AppText.sans(
+                      size: 30,
+                      weight: FontWeight.w800,
                       color: AppColors.workshopText,
                       height: 1.15,
                     ),
@@ -264,38 +293,74 @@ class _DetailView extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              const Icon(Icons.explore_outlined,
-                                  color: AppColors.workshopPrimary),
-                              const SizedBox(width: 8),
-                              const Text(
-                                'Peta Lokasi Studio',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.workshopText,
-                                ),
-                              ),
-                              const Spacer(),
-                              Flexible(
-                                child: Text(
-                                  w.mapNote,
-                                  textAlign: TextAlign.right,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.workshopMuted,
+                              const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.explore_outlined,
+                                      color: AppColors.workshopPrimary),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Peta Lokasi Studio',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.workshopText,
+                                    ),
                                   ),
+                                ],
+                              ),
+                              Text(
+                                w.mapNote,
+                                textAlign: TextAlign.right,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.workshopMuted,
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 12),
-                          ArtImage(
-                            path: w.mapImage,
-                            height: 150,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
+                          if (w.mapImage.isEmpty)
+                            Container(
+                              height: 150,
+                              decoration: BoxDecoration(
+                                color: AppColors.workshopPrimarySoft,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.location_on_outlined,
+                                      size: 34,
+                                      color: AppColors.workshopPrimary,
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'Pratinjau peta belum tersedia',
+                                      style: AppText.sans(
+                                        size: 14,
+                                        weight: FontWeight.w700,
+                                        color: AppColors.workshopPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else
+                            ArtImage(
+                              path: w.mapImage,
+                              height: 150,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
                           const SizedBox(height: 10),
                           const Text(
                             'Ketuk untuk membuka di Google Maps',
@@ -414,7 +479,10 @@ class _Benefits extends StatelessWidget {
             items.isEmpty
                 ? 'Informasi fasilitas belum tersedia dari backend.'
                 : 'Informasi fasilitas workshop',
-            style: TextStyle(fontSize: 14, color: AppColors.workshopMuted),
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColors.workshopMuted,
+            ),
           ),
           const SizedBox(height: 16),
           for (final b in items)

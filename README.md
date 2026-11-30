@@ -64,7 +64,8 @@ review screen does not collect one.
 ## Backend API
 
 The app reads its API configuration only through `ApiConfig`. `API_ENV` selects
-`dev` (the default) or `prod`. For development, the app defaults to
+`dev` or `prod`. By default, debug builds use `dev` and release/profile builds
+use `prod`. For development, the app defaults to
 `http://127.0.0.1:5050/api` on iOS and
 `http://10.0.2.2:5050/api` on Android. Set `API_DEV_BASE_URL` to override this
 for a physical device. Production requires the deployed backend's HTTPS URL in
@@ -90,7 +91,10 @@ flutter run -d android --dart-define=API_ENV=dev
 # Physical device: use the laptop's Wi-Fi/LAN address
 flutter run --dart-define=API_ENV=dev --dart-define=API_DEV_BASE_URL=http://192.168.1.10:5050/api
 
-# Production: replace this example with the deployed backend HTTPS URL
+# Release APK for Android (uses the configured production API by default)
+flutter build apk --release
+
+# Override the production URL only when deploying a different backend
 flutter run --dart-define=API_ENV=prod --dart-define=API_PROD_BASE_URL=https://backend-domain.example/api
 ```
 

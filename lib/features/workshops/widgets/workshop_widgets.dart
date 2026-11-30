@@ -47,8 +47,14 @@ class ArtImage extends StatelessWidget {
 class KHeader extends StatelessWidget {
   final String title;
   final Widget? trailing;
+  final VoidCallback? onBack;
 
-  const KHeader({super.key, required this.title, this.trailing});
+  const KHeader({
+    super.key,
+    required this.title,
+    this.trailing,
+    this.onBack,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -57,16 +63,20 @@ class KHeader extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+            tooltip: 'Kembali',
             icon: const Icon(Icons.arrow_back, color: AppColors.workshopText),
           ),
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.workshopText),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.sans(
+                size: 20,
+                weight: FontWeight.w800,
+                color: AppColors.workshopText,
+              ),
             ),
           ),
           if (trailing != null) trailing!,

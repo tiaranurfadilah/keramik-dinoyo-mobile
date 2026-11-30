@@ -16,8 +16,6 @@ class DaftarWorkshopViewModel extends ChangeNotifier {
   /// Tiga hari ke depan yang bisa dipilih.
   final List<DateTime> dates;
 
-  static const List<String> slotInfo = ['Tersedia', 'Sisa 3 slot', 'Tersedia'];
-
   int _dateIndex = 0;
   int _count = 1;
   bool _saving = false;

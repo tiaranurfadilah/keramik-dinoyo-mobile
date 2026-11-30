@@ -33,32 +33,32 @@ class UlasanAndaScreen extends StatelessWidget {
             const KHeader(title: 'Ulasan Anda'),
             Expanded(
               child: reviews.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Padding(
-                        padding: EdgeInsets.all(32),
+                        padding: const EdgeInsets.all(32),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.rate_review_outlined,
                               size: 48,
                               color: AppColors.workshopMuted,
                             ),
-                            SizedBox(height: 12),
+                            const SizedBox(height: 12),
                             Text(
                               'Belum ada ulasan',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
+                              style: AppText.sans(
+                                size: 18,
+                                weight: FontWeight.w800,
                                 color: AppColors.workshopText,
                               ),
                             ),
-                            SizedBox(height: 6),
+                            const SizedBox(height: 6),
                             Text(
                               'Ulasan yang kamu kirim akan muncul di sini.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 14,
+                              style: AppText.sans(
+                                size: 14,
                                 color: AppColors.workshopMuted,
                               ),
                             ),
@@ -96,21 +96,22 @@ class _ReviewCard extends StatelessWidget {
         children: [
           Text(
             review.target,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
+            style: AppText.sans(
+              size: 17,
+              weight: FontWeight.w800,
               color: AppColors.workshopText,
             ),
           ),
           const SizedBox(height: 8),
-          Row(
+          Wrap(
+            spacing: 10,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               StarRow(value: review.rating.toDouble(), size: 20),
-              const SizedBox(width: 10),
               Text(
                 tanggalLengkap(review.createdAt),
-                style: const TextStyle(
-                    fontSize: 13, color: AppColors.workshopMuted),
+                style: AppText.sans(size: 13, color: AppColors.workshopMuted),
               ),
             ],
           ),
@@ -127,8 +128,8 @@ class _ReviewCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             review.text,
-            style: const TextStyle(
-              fontSize: 15,
+            style: AppText.sans(
+              size: 15,
               color: AppColors.workshopMuted,
               height: 1.5,
             ),

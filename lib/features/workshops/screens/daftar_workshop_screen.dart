@@ -46,48 +46,6 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-
-    final vm = context.read<DaftarWorkshopViewModel>();
-
-    final ok = await vm.submit(
-      name: _nameCtrl.text,
-      phone: _phoneCtrl.text,
-      note: _noteCtrl.text,
-    );
-
-    if (!mounted) return;
-
-    if (!ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(vm.error)),
-      );
-      return;
-    }
-
-    final date = vm.selectedDate;
-
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Pendaftaran tercatat'),
-        content: Text(
-          '${vm.workshop.title}\n${hariSingkat(date)}, ${tanggalSingkat(date)} \u00B7 ${vm.count} peserta\n\nKonfirmasi akan dikirim lewat WhatsApp studio.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
-
-    if (!mounted) return;
-    Navigator.of(context).pop(true);
-  }
-
   InputDecoration _decoration(String hint, IconData icon,
       {bool phone = false}) {
     return InputDecoration(
@@ -144,6 +102,30 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                   children: [
+                    const Block(
+                      color: AppColors.workshopPrimarySoft,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            color: AppColors.workshopPrimary,
+                          ),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Isi rincian pendaftaran di bawah. Pengiriman ke WhatsApp dan penyimpanan data masih dikembangkan bersama backend.',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColors.workshopText,
+                                height: 1.45,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                     Block(
                       child: Row(
                         children: [
@@ -161,7 +143,7 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Pill(
-                                  text: 'STUDIO PAK SLAMET',
+                                  text: 'FORM PENDAFTARAN',
                                   background: AppColors.successSoft,
                                   color: AppColors.success,
                                   fontSize: 11,
@@ -169,15 +151,15 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                                 const SizedBox(height: 6),
                                 Text(
                                   w.title,
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w800,
+                                  style: AppText.sans(
+                                    size: 20,
+                                    weight: FontWeight.w800,
                                     color: AppColors.workshopText,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '${w.duration} \u00B7 Dinoyo, Malang',
+                                  '${w.duration} \u00B7 ${w.area}',
                                   style: const TextStyle(
                                     fontSize: 13,
                                     color: AppColors.workshopMuted,
@@ -185,10 +167,12 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '${rupiah(w.price)} / orang',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
+                                  w.price > 0
+                                      ? '${rupiah(w.price)} / orang'
+                                      : 'Biaya belum tersedia',
+                                  style: AppText.sans(
+                                    size: 18,
+                                    weight: FontWeight.w800,
                                     color: AppColors.workshopPrimary,
                                   ),
                                 ),
@@ -199,14 +183,17 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           'Pilih Tanggal Kunjungan',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
+                          style: AppText.sans(
+                            size: 18,
+                            weight: FontWeight.w800,
                             color: AppColors.workshopText,
                           ),
                         ),
@@ -255,17 +242,6 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                                             : AppColors.workshopText,
                                       ),
                                     ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      DaftarWorkshopViewModel.slotInfo[i],
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: vm.dateIndex == i
-                                            ? Colors.white
-                                            : AppColors.workshopMuted,
-                                      ),
-                                    ),
                                   ],
                                 ),
                               ),
@@ -282,7 +258,7 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Sesi Pagi (09.30) & Sore (14.00) siap dipilih saat konfirmasi.',
+                            'Tanggal dan ketersediaan sesi masih perlu dikonfirmasi dengan studio.',
                             style: TextStyle(
                                 fontSize: 14, color: AppColors.workshopMuted),
                           ),
@@ -307,7 +283,9 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Maks. ${w.capacity} orang',
+                                  w.capacity > 0
+                                      ? 'Maks. ${w.capacity} orang'
+                                      : 'Kapasitas belum tersedia',
                                   style: const TextStyle(
                                     fontSize: 14,
                                     color: AppColors.workshopMuted,
@@ -339,11 +317,11 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    const Text(
+                    Text(
                       'Data Pemesan',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
+                      style: AppText.sans(
+                        size: 22,
+                        weight: FontWeight.w800,
                         color: AppColors.workshopText,
                       ),
                     ),
@@ -413,7 +391,7 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Tanpa Pembayaran Online',
+                                  'Informasi Pembayaran',
                                   style: TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.w800,
@@ -422,7 +400,7 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                                 ),
                                 SizedBox(height: 4),
                                 Text(
-                                  'Pendaftaran langsung dicatat oleh pengrajin Dinoyo. Anda cukup membayar tunai atau transfer QRIS di studio saat sesi dimulai.',
+                                  'Biaya dan cara pembayaran belum tersedia. Form ini belum mengirim pendaftaran ke pengrajin.',
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: AppColors.success,
@@ -440,32 +418,31 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                       padding: const EdgeInsets.all(20),
                       child: Column(
                         children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Total Estimasi',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: AppColors.workshopMuted,
-                                      ),
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final total = Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Total Estimasi',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: AppColors.workshopMuted,
                                     ),
-                                    Text(
-                                      rupiah(vm.total),
-                                      style: const TextStyle(
-                                        fontSize: 30,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppColors.workshopPrimary,
-                                      ),
+                                  ),
+                                  Text(
+                                    w.price > 0
+                                        ? rupiah(vm.total)
+                                        : 'Belum tersedia',
+                                    style: AppText.sans(
+                                      size: w.price > 0 ? 30 : 20,
+                                      weight: FontWeight.w800,
+                                      color: AppColors.workshopPrimary,
                                     ),
-                                  ],
-                                ),
-                              ),
-                              Column(
+                                  ),
+                                ],
+                              );
+                              final status = Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text(
@@ -477,7 +454,7 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                                   ),
                                   const SizedBox(height: 4),
                                   const Text(
-                                    'BAYAR DI TEMPAT',
+                                    'PENGIRIMAN BELUM TERSEDIA',
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
@@ -486,16 +463,37 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                                     ),
                                   ),
                                 ],
-                              ),
-                            ],
+                              );
+
+                              if (constraints.maxWidth < 340) {
+                                return Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    total,
+                                    const SizedBox(height: 12),
+                                    Align(
+                                      alignment: Alignment.centerRight,
+                                      child: status,
+                                    ),
+                                  ],
+                                );
+                              }
+
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Expanded(child: total),
+                                  status,
+                                ],
+                              );
+                            },
                           ),
                           const SizedBox(height: 16),
-                          PrimaryButton(
-                            label: vm.isSaving
-                                ? 'Memproses...'
-                                : 'Daftar Sekarang',
-                            icon: vm.isSaving ? null : Icons.arrow_forward,
-                            onPressed: vm.isSaving ? null : _submit,
+                          const PrimaryButton(
+                            label: 'Pengiriman segera hadir',
+                            icon: Icons.event_busy_outlined,
+                            onPressed: null,
                           ),
                           const SizedBox(height: 12),
                           const Row(
@@ -508,7 +506,7 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                               SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'Konfirmasi pendaftaran akan dikirimkan via WhatsApp studio.',
+                                  'Pengiriman ke WhatsApp dan penyimpanan akan tersedia setelah integrasi backend selesai.',
                                   style: TextStyle(
                                     fontSize: 13,
                                     color: AppColors.workshopMuted,

@@ -110,27 +110,27 @@ class _BeriUlasanScreenState extends State<BeriUlasanScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Pill(
-                                text: 'Terverifikasi',
-                                background: AppColors.successSoft,
-                                color: AppColors.success,
-                                fontSize: 12,
+                                text: 'ULASAN PENGALAMAN',
+                                background: AppColors.workshopChip,
+                                color: AppColors.workshopMuted,
+                                fontSize: 10,
                               ),
                               const SizedBox(height: 6),
                               Text(
                                 widget.title,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
+                                style: AppText.sans(
+                                  size: 18,
+                                  weight: FontWeight.w800,
                                   color: AppColors.workshopText,
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 widget.subtitle,
-                                style: const TextStyle(
-                                  fontSize: 13,
+                                style: AppText.sans(
+                                  size: 13,
                                   color: AppColors.workshopMuted,
                                 ),
                               ),
@@ -151,41 +151,49 @@ class _BeriUlasanScreenState extends State<BeriUlasanScreen> {
                       children: [
                         const SectionLabel('PENILAIAN KESELURUHAN'),
                         const SizedBox(height: 8),
-                        const Text(
+                        Text(
                           'Bagaimana pengalamanmu?',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
+                          style: AppText.sans(
+                            size: 22,
+                            weight: FontWeight.w800,
                             color: AppColors.workshopText,
                           ),
                         ),
                         const SizedBox(height: 16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            for (var i = 1; i <= 5; i++)
-                              GestureDetector(
-                                onTap: () => setState(() => _rating = i),
-                                child: Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 4),
-                                  child: Icon(
-                                    i <= _rating
-                                        ? Icons.star
-                                        : Icons.star_border,
-                                    size: 46,
-                                    color: AppColors.workshopPrimary,
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final starSize = (constraints.maxWidth / 5 - 8)
+                                .clamp(28.0, 46.0)
+                                .toDouble();
+
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                for (var i = 1; i <= 5; i++)
+                                  GestureDetector(
+                                    onTap: () => setState(() => _rating = i),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4),
+                                      child: Icon(
+                                        i <= _rating
+                                            ? Icons.star
+                                            : Icons.star_border,
+                                        size: starSize,
+                                        color: AppColors.workshopPrimary,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
-                          ],
+                              ],
+                            );
+                          },
                         ),
                         const SizedBox(height: 14),
                         Text(
                           '$_rating.0 \u2022 ${_labels[_rating]}',
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
+                          style: AppText.sans(
+                            size: 17,
+                            weight: FontWeight.w800,
                             color: AppColors.workshopPrimary,
                           ),
                         ),
@@ -273,42 +281,6 @@ class _BeriUlasanScreenState extends State<BeriUlasanScreen> {
                           ],
                         ),
                       ],
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-                  const SectionLabel('DOKUMENTASI KARYA (OPSIONAL)'),
-                  const SizedBox(height: 10),
-                  GestureDetector(
-                    onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Unggah foto butuh paket image_picker. Belum diaktifkan.',
-                        ),
-                      ),
-                    ),
-                    child: Container(
-                      width: 96,
-                      height: 96,
-                      decoration: BoxDecoration(
-                        color: AppColors.workshopSurface,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: const Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.add_a_photo_outlined,
-                              color: AppColors.workshopPrimary),
-                          SizedBox(height: 6),
-                          Text(
-                            'Tambah',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.workshopPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
                   ),
                   if (vm.error.isNotEmpty) ...[

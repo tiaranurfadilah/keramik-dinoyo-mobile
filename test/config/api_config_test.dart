@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keramik_dinoyo_mobile/config/api_config.dart';
 
@@ -51,16 +50,8 @@ void main() {
     });
   });
 
-  test('uses environment-appropriate default API configuration', () {
-    if (kDebugMode) {
-      expect(ApiConfig.environment, 'dev');
-      final expected = defaultTargetPlatform == TargetPlatform.android
-          ? 'http://10.0.2.2:5050/api'
-          : 'http://127.0.0.1:5050/api';
-      expect(ApiConfig.baseUrl, expected);
-    } else {
-      expect(ApiConfig.environment, 'prod');
-      expect(ApiConfig.baseUrl, contains('up.railway.app/api'));
-    }
+  test('uses the production API by default', () {
+    expect(ApiConfig.environment, 'prod');
+    expect(ApiConfig.baseUrl, contains('up.railway.app/api'));
   });
 }

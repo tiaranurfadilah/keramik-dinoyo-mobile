@@ -9,6 +9,8 @@ import 'package:keramik_dinoyo_mobile/shared/theme/app_theme.dart';
 import 'package:keramik_dinoyo_mobile/features/catalog/viewmodels/explore_viewmodel.dart';
 import 'package:keramik_dinoyo_mobile/shared/widgets/common_widgets.dart';
 import 'package:keramik_dinoyo_mobile/features/catalog/screens/product/product_detail_screen.dart';
+import 'package:keramik_dinoyo_mobile/features/ai_assistant/viewmodels/dinoyo_ai_viewmodel.dart';
+import 'package:keramik_dinoyo_mobile/features/ai_assistant/widgets/dinoyo_ai_chat_sheet.dart';
 import 'detail_studio_toko.dart';
 
 class ExploreScreen extends StatelessWidget {
@@ -132,6 +134,25 @@ class _ExploreViewState extends State<_ExploreView> {
     );
   }
 
+  void _openDinoyoAi() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.86,
+        minChildSize: 0.55,
+        maxChildSize: 0.96,
+        builder: (context, scrollController) => ChangeNotifierProvider(
+          create: (_) => DinoyoAiViewModel(),
+          child: DinoyoAiChatSheet(scrollController: scrollController),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<ExploreViewModel>();
@@ -166,17 +187,47 @@ class _ExploreViewState extends State<_ExploreView> {
             children: [
               Row(
                 children: [
-                  if (widget.onBack != null) ...[
-                    BackToHomeButton(onPressed: widget.onBack!),
-                    const SizedBox(width: 12),
-                  ],
-                  Text(
-                    'Jelajah',
-                    style: AppText.sans(size: 30, weight: FontWeight.w800),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const LogoMark(size: 34),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Jelajah',
+                          style:
+                              AppText.sans(size: 22, weight: FontWeight.w800),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Notifikasi',
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Belum ada notifikasi baru.'),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.notifications_none, size: 25),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 18),
+              Text(
+                'SENTRA DINOYO MALANG',
+                style: AppText.sans(
+                  size: 12,
+                  weight: FontWeight.w800,
+                  color: AppColors.primary,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Jelajah',
+                style: AppText.sans(size: 34, weight: FontWeight.w800),
+              ),
               Text(
                 'Temukan karya dan kenali pengrajin Dinoyo.',
                 style: AppText.sans(
@@ -187,8 +238,6 @@ class _ExploreViewState extends State<_ExploreView> {
               const SizedBox(height: 16),
               _buildFilterChips(vm),
               if (showProducts) ...[
-                const SizedBox(height: 12),
-                _buildCategoryFilter(vm),
                 const SizedBox(height: 16),
                 _SectionHeading(
                   title: 'Karya keramik',
@@ -210,6 +259,8 @@ class _ExploreViewState extends State<_ExploreView> {
                 const SizedBox(height: 14),
                 _buildStudios(vm, visibleStudios),
               ],
+              const SizedBox(height: 26),
+              _buildAiCard(),
               if (vm.noResults) ...[
                 const SizedBox(height: 24),
                 _buildEmptyState(vm),
@@ -229,8 +280,8 @@ class _ExploreViewState extends State<_ExploreView> {
       style: AppText.sans(size: 15),
       decoration: InputDecoration(
         filled: true,
-        fillColor: AppColors.surface,
-        hintText: 'Cari nama produk atau deskripsi',
+        fillColor: AppColors.field,
+        hintText: 'Cari keramik, toko, atau pengrajin...',
         hintStyle: AppText.sans(size: 14, color: AppColors.muted),
         prefixIcon: const Icon(Icons.search, color: AppColors.brown),
         suffixIcon: IconButton(
@@ -243,6 +294,71 @@ class _ExploreViewState extends State<_ExploreView> {
           borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide.none,
         ),
+      ),
+    );
+  }
+
+  Widget _buildAiCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.border),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x12000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.auto_awesome,
+            size: 24,
+            color: AppColors.primary,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Belum tahu mau pilih apa?',
+                  style: AppText.sans(size: 15, weight: FontWeight.w800),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Cari dengan AI sesuai gayamu',
+                  style: AppText.sans(size: 12, color: AppColors.brown),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          ElevatedButton(
+            onPressed: _openDinoyoAi,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 13),
+              minimumSize: const Size(0, 42),
+              shape: const StadiumBorder(),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Cari AI'),
+                SizedBox(width: 4),
+                Icon(Icons.auto_awesome, size: 16),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -274,51 +390,6 @@ class _ExploreViewState extends State<_ExploreView> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildCategoryFilter(ExploreViewModel vm) {
-    if (vm.categoriesError != null) {
-      return Row(
-        children: [
-          Expanded(
-            child: Text(
-              'Kategori gagal dimuat: ${vm.categoriesError}',
-              style: AppText.sans(size: 12, color: AppColors.error),
-            ),
-          ),
-          TextButton(
-            onPressed: vm.loadCategories,
-            child: const Text('Coba lagi'),
-          ),
-        ],
-      );
-    }
-    if (vm.categories.isEmpty) return const SizedBox.shrink();
-
-    return DropdownButtonFormField<String?>(
-      initialValue: vm.selectedCategoryId,
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: AppColors.surface,
-        labelText: 'Kategori produk',
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
-        ),
-      ),
-      items: [
-        const DropdownMenuItem<String?>(
-          value: null,
-          child: Text('Semua kategori'),
-        ),
-        for (final category in vm.categories)
-          DropdownMenuItem<String?>(
-            value: category.id,
-            child: Text(category.name),
-          ),
-      ],
-      onChanged: vm.setCategory,
     );
   }
 
@@ -356,21 +427,25 @@ class _ExploreViewState extends State<_ExploreView> {
     }
 
     if (items.isEmpty) return const SizedBox.shrink();
+    final displayedItems =
+        vm.filter == ExploreFilter.all ? items.take(4).toList() : items;
+    final showPagination =
+        vm.filter == ExploreFilter.products && vm.totalPages > 1;
 
     return Column(
       children: [
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: items.length,
+          itemCount: displayedItems.length,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            mainAxisExtent: 306,
+            mainAxisExtent: 278,
           ),
           itemBuilder: (context, index) {
-            final product = items[index];
+            final product = displayedItems[index];
 
             return _ProductCard(
               product: product,
@@ -380,49 +455,47 @@ class _ExploreViewState extends State<_ExploreView> {
             );
           },
         ),
-        const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            IconButton(
-              tooltip: 'Halaman sebelumnya',
-              onPressed: vm.isLoading || vm.page <= 1
-                  ? null
-                  : () => vm.goToPage(vm.page - 1),
-              icon: const Icon(Icons.chevron_left),
-            ),
-            SizedBox(
-              width: 68,
-              child: TextField(
-                controller: _pageController,
-                focusNode: _pageControllerFocus,
-                keyboardType: TextInputType.number,
-                textAlign: TextAlign.center,
-                textInputAction: TextInputAction.go,
-                decoration: const InputDecoration(
-                  labelText: 'Halaman',
-                  isDense: true,
-                  counterText: '',
-                ),
-                maxLength: 6,
-                onSubmitted: (value) => _goToPage(vm, value),
+        if (showPagination) ...[
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                tooltip: 'Halaman sebelumnya',
+                onPressed: vm.isLoading || vm.page <= 1
+                    ? null
+                    : () => vm.goToPage(vm.page - 1),
+                icon: const Icon(Icons.chevron_left),
               ),
-            ),
-            const SizedBox(width: 8),
-            Text('dari ${vm.totalPages}'),
-            IconButton(
-              tooltip: 'Halaman berikutnya',
-              onPressed: vm.isLoading || vm.page >= vm.totalPages
-                  ? null
-                  : () => vm.goToPage(vm.page + 1),
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
-        ),
-        Text(
-          '${vm.totalProducts} produk',
-          style: AppText.sans(size: 12, color: AppColors.muted),
-        ),
+              SizedBox(
+                width: 68,
+                child: TextField(
+                  controller: _pageController,
+                  focusNode: _pageControllerFocus,
+                  keyboardType: TextInputType.number,
+                  textAlign: TextAlign.center,
+                  textInputAction: TextInputAction.go,
+                  decoration: const InputDecoration(
+                    labelText: 'Halaman',
+                    isDense: true,
+                    counterText: '',
+                  ),
+                  maxLength: 6,
+                  onSubmitted: (value) => _goToPage(vm, value),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text('dari ${vm.totalPages}'),
+              IconButton(
+                tooltip: 'Halaman berikutnya',
+                onPressed: vm.isLoading || vm.page >= vm.totalPages
+                    ? null
+                    : () => vm.goToPage(vm.page + 1),
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -453,15 +526,18 @@ class _ExploreViewState extends State<_ExploreView> {
 
     if (items.isEmpty) return const SizedBox.shrink();
 
+    final displayedItems =
+        vm.filter == ExploreFilter.all ? items.take(2).toList() : items;
+
     return SizedBox(
-      height: 244,
+      height: 300,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: items.length,
+        itemCount: displayedItems.length,
         separatorBuilder: (context, index) => const SizedBox(width: 12),
         itemBuilder: (context, index) => _StudioCard(
-          studio: items[index],
-          onTap: () => _openStudio(items[index]),
+          studio: displayedItems[index],
+          onTap: () => _openStudio(displayedItems[index]),
         ),
       ),
     );
@@ -533,9 +609,24 @@ class _SectionHeading extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: AppText.sans(size: 21, weight: FontWeight.w800),
+              Row(
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    margin: const EdgeInsets.only(right: 8),
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: AppText.sans(size: 24, weight: FontWeight.w800),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 3),
               Text(
@@ -594,7 +685,7 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.primary : AppColors.field,
+      color: selected ? AppColors.primary : AppColors.surface,
       borderRadius: BorderRadius.circular(24),
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
@@ -797,7 +888,7 @@ class _StudioCard extends StatelessWidget {
     final icon = isWorkshop ? Icons.person_outline : Icons.storefront_outlined;
 
     return SizedBox(
-      width: 286,
+      width: 292,
       child: Material(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(22),

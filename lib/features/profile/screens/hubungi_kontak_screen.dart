@@ -76,58 +76,112 @@ class _ContactView extends StatelessWidget {
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.sage,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'SENTRA KERAMIK DINOYO',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.sans(
+                          size: 12,
+                          weight: FontWeight.w800,
+                          color: AppColors.sageDark,
+                          letterSpacing: 0.4,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    'MALANG, JAWA TIMUR',
+                    style: AppText.sans(
+                      size: 10,
+                      weight: FontWeight.w800,
+                      color: AppColors.muted,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
               _buildArtisanCard(vm),
-              const SizedBox(height: 24),
+              const SizedBox(height: 26),
               Text(
-                'Ada yang ingin ditanyakan?',
-                style: AppText.sans(size: 24, weight: FontWeight.w800),
+                'Hubungi Pengrajin',
+                style: AppText.sans(size: 26, weight: FontWeight.w800),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
-                'Tanyakan ketersediaan, konsultasi glasir, atau informasi karya keramik buatan tangan ini.',
-                style: AppText.sans(
-                    size: 15, color: AppColors.brown, height: 1.55),
+                'Untuk menanyakan ketersediaan, konsultasi glasir, atau informasi karya keramik buatan tangan ini.',
+                style:
+                    AppText.sans(size: 15, color: AppColors.brown, height: 1.6),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 26),
               Row(
                 children: [
                   Expanded(
                     child: Text(
-                      'Pilih jalur komunikasi',
-                      style: AppText.sans(size: 16, weight: FontWeight.w700),
+                      'Pilih Jalur Komunikasi',
+                      style: AppText.sans(size: 16, weight: FontWeight.w800),
                     ),
                   ),
-                  Text(
-                    'Aktif 08.00\u201317.00',
-                    style: AppText.sans(
-                      size: 12,
-                      weight: FontWeight.w700,
-                      color: AppColors.sageDark,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.access_time,
+                        size: 16,
+                        color: AppColors.sageDark,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Jam Aktif 08.00\u201317.00',
+                        style: AppText.sans(
+                          size: 11,
+                          weight: FontWeight.w800,
+                          color: AppColors.sageDark,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               _ContactOption(
-                title: 'WhatsApp studio',
-                subtitle: vm.whatsappSubtitle,
-                icon: Icons.message_outlined,
+                title: 'WhatsApp Studio',
+                subtitle: vm.hasPhone
+                    ? '${vm.whatsappSubtitle} (Online)'
+                    : vm.whatsappSubtitle,
+                icon: Icons.chat,
                 selected: isWhatsapp,
+                badge: vm.hasPhone ? 'Respon Cepat' : null,
                 onTap: () => vm.select(ContactMethod.whatsapp),
               ),
               const SizedBox(height: 10),
               _ContactOption(
-                title: 'Panggilan langsung',
-                subtitle: vm.phoneSubtitle,
-                icon: Icons.call_outlined,
+                title: 'Panggilan Langsung',
+                subtitle: vm.hasPhone
+                    ? 'Bicara langsung dengan pengrajin'
+                    : vm.phoneSubtitle,
+                icon: Icons.call,
                 selected: !isWhatsapp,
                 onTap: () => vm.select(ContactMethod.phone),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               _buildMessageTemplate(context, vm),
               const SizedBox(height: 18),
               Container(
@@ -137,10 +191,42 @@ class _ContactView extends StatelessWidget {
                   color: AppColors.field,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
-                  'Pengrajin biasanya membalas dalam waktu 15\u201330 menit pada jam operasional studio (08.00\u201317.00 WIB).',
-                  style: AppText.sans(
-                      size: 13, color: AppColors.brown, height: 1.5),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.info_outline,
+                      size: 20,
+                      color: AppColors.brown,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          text: 'Pengrajin biasanya membalas dalam waktu ',
+                          children: [
+                            TextSpan(
+                              text: '15\u201330 menit',
+                              style: AppText.sans(
+                                size: 13,
+                                weight: FontWeight.w800,
+                                color: AppColors.ink,
+                              ),
+                            ),
+                            const TextSpan(
+                              text:
+                                  ' pada jam operasional studio (08.00\u201317.00 WIB).',
+                            ),
+                          ],
+                        ),
+                        style: AppText.sans(
+                          size: 13,
+                          color: AppColors.brown,
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 24),
@@ -160,7 +246,9 @@ class _ContactView extends StatelessWidget {
                   icon: Icon(isWhatsapp ? Icons.send_rounded : Icons.call,
                       size: 20),
                   label: Text(
-                    isWhatsapp ? 'Lanjut ke WhatsApp' : 'Lakukan panggilan',
+                    isWhatsapp
+                        ? 'Lanjut ke WhatsApp  \u2192'
+                        : 'Lakukan panggilan',
                     style: AppText.sans(
                       size: 16,
                       weight: FontWeight.w700,
@@ -177,6 +265,36 @@ class _ContactView extends StatelessWidget {
                       size: 12, color: AppColors.muted, height: 1.5),
                 ),
               ],
+              const SizedBox(height: 44),
+              Center(
+                child: Column(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: const BoxDecoration(
+                        color: AppColors.field,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.water_drop_outlined,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'GERABAH & KERAMIK DINOYO EST. 1957',
+                      textAlign: TextAlign.center,
+                      style: AppText.sans(
+                        size: 11,
+                        weight: FontWeight.w800,
+                        color: AppColors.muted,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -186,22 +304,23 @@ class _ContactView extends StatelessWidget {
 
   Widget _buildArtisanCard(ContactViewModel vm) {
     final product = vm.product;
+    final studio = vm.studio;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(40),
-            child: const AssetPic(
-              'assets/images/pengrajin.jpg',
+            child: AssetPic(
+              studio.image.isEmpty ? 'assets/images/home.png' : studio.image,
               width: 72,
               height: 72,
-              fallbackColor: Color(0xFFE8D8CA),
+              fallbackColor: const Color(0xFFE8D8CA),
               fallbackIcon: Icons.person_outline,
               fallbackIconSize: 42,
             ),
@@ -220,11 +339,7 @@ class _ContactView extends StatelessWidget {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Icon(
-                      product.rating > 0 ? Icons.star : Icons.info_outline,
-                      size: 17,
-                      color: AppColors.primary,
-                    ),
+                    const Icon(Icons.star, size: 17, color: AppColors.primary),
                     const SizedBox(width: 4),
                     Text(
                       product.rating > 0
@@ -236,21 +351,70 @@ class _ContactView extends StatelessWidget {
                     Text(
                       product.ratingCount > 0
                           ? '(${product.ratingCount} ulasan)'
-                          : '',
+                          : '(0 ulasan)',
                       style: AppText.sans(size: 12, color: AppColors.muted),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      width: 5,
+                      height: 5,
+                      decoration: const BoxDecoration(
+                        color: AppColors.peach,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'Terverifikasi',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.sans(
+                          size: 12,
+                          color: AppColors.sageDark,
+                        ),
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 3),
-                Text(
-                  'Dinoyo, Kota Malang',
-                  style: AppText.sans(
-                    size: 13,
-                    weight: FontWeight.w600,
-                    color: AppColors.brown,
-                  ),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.place_outlined,
+                      size: 16,
+                      color: AppColors.brown,
+                    ),
+                    const SizedBox(width: 3),
+                    Expanded(
+                      child: Text(
+                        studio.address ?? 'Dinoyo, Kota Malang',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.sans(
+                          size: 13,
+                          weight: FontWeight.w600,
+                          color: AppColors.brown,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
+            ),
+          ),
+          const SizedBox(width: 4),
+          Container(
+            width: 30,
+            height: 30,
+            decoration: const BoxDecoration(
+              color: AppColors.background,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.verified,
+              size: 20,
+              color: AppColors.primary,
             ),
           ),
         ],
@@ -262,33 +426,36 @@ class _ContactView extends StatelessWidget {
     final product = vm.product;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              const Icon(Icons.edit_note, size: 21, color: AppColors.brown),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Template pesan',
-                  style: AppText.sans(size: 15, weight: FontWeight.w700),
+                  'Template Pesan Otomatis',
+                  style: AppText.sans(size: 15, weight: FontWeight.w800),
                 ),
               ),
               TextButton.icon(
                 onPressed: () => _copy(context),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.primary,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  visualDensity: VisualDensity.compact,
                 ),
                 icon: const Icon(Icons.copy_outlined, size: 16),
                 label: Text(
-                  'Salin teks',
+                  'SALIN TEKS',
                   style: AppText.sans(
-                    size: 12,
+                    size: 11,
                     weight: FontWeight.w800,
                     color: AppColors.primary,
                   ),
@@ -322,8 +489,12 @@ class _ContactView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Karya yang ditanyakan',
-                        style: AppText.sans(size: 11, color: AppColors.brown),
+                        'KARYA DITANYAKAN',
+                        style: AppText.sans(
+                          size: 10,
+                          weight: FontWeight.w800,
+                          color: AppColors.brown,
+                        ),
                       ),
                       Text(
                         product.name,
@@ -374,6 +545,7 @@ class _ContactOption extends StatelessWidget {
   final String subtitle;
   final IconData icon;
   final bool selected;
+  final String? badge;
   final VoidCallback onTap;
 
   const _ContactOption({
@@ -381,6 +553,7 @@ class _ContactOption extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.selected,
+    this.badge,
     required this.onTap,
   });
 
@@ -413,9 +586,38 @@ class _ContactOption extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: AppText.sans(size: 15, weight: FontWeight.w700),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          title,
+                          style: AppText.sans(
+                            size: 15,
+                            weight: FontWeight.w700,
+                          ),
+                        ),
+                        if (badge != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.sage,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Text(
+                              badge!,
+                              style: AppText.sans(
+                                size: 10,
+                                weight: FontWeight.w700,
+                                color: AppColors.sageDark,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 3),
                     Text(

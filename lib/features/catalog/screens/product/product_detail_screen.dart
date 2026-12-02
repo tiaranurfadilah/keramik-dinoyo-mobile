@@ -110,9 +110,11 @@ class _ProductDetailView extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        titleSpacing: 0,
         title: Text(
           'Detail Produk',
-          style: AppText.sans(size: 20, weight: FontWeight.w700),
+          style: AppText.sans(size: 18, weight: FontWeight.w800),
         ),
         leading: IconButton(
           tooltip: 'Kembali',
@@ -127,26 +129,72 @@ class _ProductDetailView extends StatelessWidget {
           children: [
             _Hero(vm: vm),
             const SizedBox(height: 20),
-            _Summary(vm: vm),
-            const SizedBox(height: 10),
             Text(
-              vm.tagline,
-              style:
-                  AppText.sans(size: 17, color: AppColors.primary, height: 1.5),
+              product.category,
+              style: AppText.sans(
+                size: 12,
+                weight: FontWeight.w800,
+                color: AppColors.primary,
+                letterSpacing: 0.4,
+              ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
+            Text(
+              product.name,
+              style: AppText.sans(size: 28, weight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Text(
+                  vm.priceText,
+                  style: AppText.sans(
+                    size: 24,
+                    weight: FontWeight.w800,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const Spacer(),
+                _RatingSummary(vm: vm),
+              ],
+            ),
+            const SizedBox(height: 18),
             Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(22),
+                color: AppColors.sage,
+                borderRadius: BorderRadius.circular(18),
               ),
-              child: Text(
-                product.description,
-                style: AppText.sans(
-                    size: 15, color: AppColors.brown, height: 1.65),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.check_circle_outline,
+                    size: 16,
+                    color: AppColors.sageDark,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    product.stock > 0 ? 'Stok tersedia' : 'Stok habis',
+                    style: AppText.sans(
+                      size: 12,
+                      weight: FontWeight.w800,
+                      color: AppColors.sageDark,
+                    ),
+                  ),
+                ],
               ),
+            ),
+            const SizedBox(height: 22),
+            Text(
+              'Tentang karya',
+              style: AppText.sans(size: 20, weight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              product.description.isEmpty ? vm.tagline : product.description,
+              style:
+                  AppText.sans(size: 15, color: AppColors.brown, height: 1.65),
             ),
             const SizedBox(height: 28),
             Text('Detail',
@@ -183,9 +231,9 @@ class _Hero extends StatelessWidget {
     };
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(24),
       child: AspectRatio(
-        aspectRatio: 1.05,
+        aspectRatio: 1,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -203,12 +251,34 @@ class _Hero extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: AppColors.background,
+                  color: Colors.white.withValues(alpha: 0.92),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   vm.badgeText,
                   style: AppText.sans(size: 12, weight: FontWeight.w800),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 16,
+              right: 16,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.star, size: 14, color: AppColors.primary),
+                    const SizedBox(width: 3),
+                    Text(
+                      vm.ratingText,
+                      style: AppText.sans(size: 11, weight: FontWeight.w800),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -219,49 +289,21 @@ class _Hero extends StatelessWidget {
   }
 }
 
-class _Summary extends StatelessWidget {
+class _RatingSummary extends StatelessWidget {
   final ProductDetailViewModel vm;
 
-  const _Summary({required this.vm});
+  const _RatingSummary({required this.vm});
 
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          vm.product.rating > 0 ? Icons.star : Icons.info_outline,
-          size: 19,
-          color: AppColors.primary,
-        ),
-        const SizedBox(width: 6),
+        const Icon(Icons.star, size: 18, color: AppColors.primary),
+        const SizedBox(width: 4),
         Text(
           vm.ratingText,
           style: AppText.sans(size: 16, weight: FontWeight.w700),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          vm.appreciationText,
-          style: AppText.sans(size: 14, color: AppColors.brown),
-        ),
-        const Spacer(),
-        Flexible(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.sage,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Text(
-              'Handmade Dinoyo',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.sans(
-                size: 11,
-                weight: FontWeight.w800,
-                color: AppColors.sageDark,
-              ),
-            ),
-          ),
         ),
       ],
     );
@@ -337,8 +379,9 @@ class _ArtisanCard extends StatelessWidget {
     final product = vm.product;
 
     return Material(
-      color: AppColors.field,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
         onTap: () => Navigator.of(context).push(
@@ -357,14 +400,14 @@ class _ArtisanCard extends StatelessWidget {
               Row(
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(18),
                     child: Container(
-                      width: 70,
-                      height: 70,
+                      width: 78,
+                      height: 78,
                       color: const Color(0xFFE8D8CA),
                       child: const Icon(
-                        Icons.person_outline,
-                        size: 38,
+                        Icons.storefront_outlined,
+                        size: 40,
                         color: AppColors.brown,
                       ),
                     ),

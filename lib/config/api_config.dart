@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 class ApiConfig {
   static const String _environment = String.fromEnvironment(
     'API_ENV',
-    defaultValue: kDebugMode ? 'dev' : 'prod',
+    defaultValue: 'prod',
   );
 
   static const String _developmentBaseUrl = String.fromEnvironment(

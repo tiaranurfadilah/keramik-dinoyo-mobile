@@ -29,7 +29,7 @@ class AuthService {
   // LOGIN KHUSUS CUSTOMER MOBILE
   Future<void> login(String email, String password) async {
     final response = await _apiClient.post(
-      '/customer/login',
+      '/login',
       body: {
         'email': email.trim(),
         'password': password,
@@ -48,7 +48,7 @@ class AuthService {
     }
 
     try {
-      final response = await _apiClient.get('/customer/me');
+      final response = await _apiClient.get('/me');
 
       if (response is! Map<String, dynamic> ||
           response['success'] != true ||

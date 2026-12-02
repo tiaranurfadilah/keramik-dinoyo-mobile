@@ -64,8 +64,9 @@ review screen does not collect one.
 ## Backend API
 
 The app reads its API configuration only through `ApiConfig`. `API_ENV` selects
-`dev` or `prod`. By default, debug builds use `dev` and release/profile builds
-use `prod`. For development, the app defaults to
+`dev` or `prod`; `prod` is the default for debug, profile, and release builds.
+For local development, explicitly set `API_ENV=dev`. The development API
+defaults to
 `http://127.0.0.1:5050/api` on iOS and
 `http://10.0.2.2:5050/api` on Android. Set `API_DEV_BASE_URL` to override this
 for a physical device. Production requires the deployed backend's HTTPS URL in
@@ -82,10 +83,16 @@ npm run dev
 Run Flutter from the mobile project directory:
 
 ```sh
-# iOS Simulator
+# iOS Simulator using the production API by default
+flutter run -d ios
+
+# iOS Simulator with a local development backend
 flutter run -d ios --dart-define=API_ENV=dev
 
-# Android Emulator
+# Android Emulator using the production API by default
+flutter run -d android
+
+# Android Emulator with a local development backend
 flutter run -d android --dart-define=API_ENV=dev
 
 # Physical device: use the laptop's Wi-Fi/LAN address

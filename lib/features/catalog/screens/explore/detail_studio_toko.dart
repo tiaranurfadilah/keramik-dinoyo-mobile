@@ -87,7 +87,7 @@ class _StudioView extends StatelessWidget {
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         title: Text(
-          'Detail Studio',
+          'Detail Studio Toko',
           style: AppText.sans(size: 19, weight: FontWeight.w700),
         ),
         leading: IconButton(
@@ -147,7 +147,7 @@ class _StudioView extends StatelessWidget {
               children: [
                 AssetPic(
                   studio.image.isEmpty
-                      ? 'assets/images/pengrajin.jpg'
+                      ? 'assets/images/home.png'
                       : studio.image,
                   fallbackColor: const Color(0xFFE8D8CA),
                   fallbackIcon: Icons.storefront_outlined,
@@ -262,9 +262,22 @@ class _StudioView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Tentang pengrajin',
-            style: AppText.sans(size: 18, weight: FontWeight.w700),
+          Row(
+            children: [
+              Container(
+                width: 7,
+                height: 7,
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Tentang Pengrajin',
+                style: AppText.sans(size: 18, weight: FontWeight.w800),
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           Text(
@@ -350,7 +363,7 @@ class _StudioView extends StatelessWidget {
               crossAxisCount: 2,
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
-              mainAxisExtent: 224,
+              mainAxisExtent: 250,
             ),
             itemBuilder: (context, index) => _StudioProductCard(
               product: items[index],

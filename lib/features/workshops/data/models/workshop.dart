@@ -1,3 +1,4 @@
+
 import 'package:keramik_dinoyo_mobile/config/api_config.dart';
 
 class Benefit {
@@ -39,6 +40,7 @@ class Workshop {
   final String instructorBio;
   final List<WorkshopSession> sessions;
   final String date;
+  final String whatsapp;
 
   const Workshop({
     required this.id,
@@ -66,27 +68,37 @@ class Workshop {
     required this.instructorBio,
     required this.sessions,
     this.date = '',
+    this.whatsapp = '',
   });
 
   factory Workshop.fromJson(Map<String, dynamic> json) {
     final id = json['id'];
     final title = json['title'];
+
     if (id == null || title is! String || title.trim().isEmpty) {
       throw const FormatException('Format workshop dari backend tidak valid.');
     }
+
     String optional(Object? value, [String fallback = '']) =>
         value is String && value.trim().isNotEmpty ? value.trim() : fallback;
-    final description = optional(json['description'], 'Deskripsi belum tersedia.');
+
+    final description = optional(
+      json['description'],
+      'Deskripsi belum tersedia.',
+    );
     final instructor = optional(json['instructor'], 'Belum tersedia');
     final location = optional(json['location'], 'Lokasi belum tersedia');
     final date = optional(json['date'], 'Tanggal belum tersedia');
     final start = optional(json['start_time']);
     final end = optional(json['end_time']);
     final image = optional(json['image']);
+    final whatsapp = optional(json['whatsapp']);
+
     final rawCapacity = json['capacity'];
     final capacity = rawCapacity is num
         ? rawCapacity.toInt()
         : int.tryParse('$rawCapacity') ?? 0;
+
     return Workshop(
       id: id.toString(),
       category: 'WORKSHOP KERAMIK',
@@ -98,7 +110,9 @@ class Workshop {
       address: location,
       area: location,
       mapNote: location,
-      duration: start.isEmpty || end.isEmpty ? 'Jadwal belum tersedia' : '$start–$end',
+      duration: start.isEmpty || end.isEmpty
+          ? 'Jadwal belum tersedia'
+          : '$start–$end',
       price: 0,
       capacity: capacity,
       rating: 0,
@@ -113,8 +127,15 @@ class Workshop {
       instructorBio: instructor,
       sessions: start.isEmpty || end.isEmpty
           ? const []
-          : [WorkshopSession('Sesi', '$start–$end', 'Kapasitas $capacity orang')],
+          : [
+              WorkshopSession(
+                'Sesi',
+                '$start–$end',
+                'Kapasitas $capacity orang',
+              ),
+            ],
       date: date,
+      whatsapp: whatsapp,
     );
   }
 }

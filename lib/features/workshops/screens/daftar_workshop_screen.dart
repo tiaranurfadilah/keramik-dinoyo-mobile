@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:keramik_dinoyo_mobile/features/workshops/data/models/workshop.dart';
-import 'package:keramik_dinoyo_mobile/features/workshops/data/repositories/workshop_repository.dart';
 import 'package:keramik_dinoyo_mobile/shared/theme/app_theme.dart';
 import 'package:keramik_dinoyo_mobile/core/utils/formatters.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/viewmodels/daftar_workshop_viewmodel.dart';
@@ -16,10 +15,7 @@ class DaftarWorkshopScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<DaftarWorkshopViewModel>(
-      create: (ctx) => DaftarWorkshopViewModel(
-        workshop: workshop,
-        repository: ctx.read<WorkshopRepository>(),
-      ),
+      create: (_) => DaftarWorkshopViewModel(workshop: workshop),
       child: const _DaftarWorkshopView(),
     );
   }
@@ -85,6 +81,31 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
     );
   }
 
+  Future<void> _submit(DaftarWorkshopViewModel vm) async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final success = await vm.sendToWhatsApp(
+      name: _nameCtrl.text,
+      phone: _phoneCtrl.text,
+      note: _noteCtrl.text,
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              'WhatsApp berhasil dibuka. Silakan kirim pesan pendaftaran.'),
+        ),
+      );
+    } else if (vm.error.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(vm.error)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<DaftarWorkshopViewModel>();
@@ -102,20 +123,20 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                   children: [
-                    const Block(
+                    Block(
                       color: AppColors.workshopPrimarySoft,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.info_outline,
                             color: AppColors.workshopPrimary,
                           ),
-                          SizedBox(width: 12),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'Isi rincian pendaftaran di bawah. Pengiriman ke WhatsApp dan penyimpanan data masih dikembangkan bersama backend.',
-                              style: TextStyle(
+                              'Isi rincian pendaftaran. Setelah menekan tombol, WhatsApp pengrajin akan terbuka dengan pesan yang sudah disiapkan.',
+                              style: const TextStyle(
                                 fontSize: 14,
                                 color: AppColors.workshopText,
                                 height: 1.45,
@@ -159,7 +180,7 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '${w.duration} \u00B7 ${w.area}',
+                                  '${w.duration} · ${w.area}',
                                   style: const TextStyle(
                                     fontSize: 13,
                                     color: AppColors.workshopMuted,
@@ -358,7 +379,7 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Untuk konfirmasi jadwal dan koordinasi kedatangan studio.',
+                      'Nomor WhatsApp peserta untuk dihubungi pengrajin.',
                       style: TextStyle(
                           fontSize: 13, color: AppColors.workshopMuted),
                     ),
@@ -383,7 +404,7 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.verified_outlined,
+                          Icon(Icons.chat_outlined,
                               color: AppColors.success, size: 28),
                           SizedBox(width: 12),
                           Expanded(
@@ -391,7 +412,7 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Informasi Pembayaran',
+                                  'Konfirmasi Pendaftaran',
                                   style: TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.w800,
@@ -400,7 +421,7 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                                 ),
                                 SizedBox(height: 4),
                                 Text(
-                                  'Biaya dan cara pembayaran belum tersedia. Form ini belum mengirim pendaftaran ke pengrajin.',
+                                  'Pendaftaran akan dikirim melalui WhatsApp. Pastikan kembali jadwal, biaya, dan ketersediaan dengan pengrajin.',
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: AppColors.success,
@@ -442,6 +463,7 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                                   ),
                                 ],
                               );
+
                               final status = Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
@@ -454,11 +476,11 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                                   ),
                                   const SizedBox(height: 4),
                                   const Text(
-                                    'PENGIRIMAN BELUM TERSEDIA',
+                                    'KIRIM VIA WHATSAPP',
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.workshopMuted,
+                                      color: AppColors.success,
                                       letterSpacing: 0.6,
                                     ),
                                   ),
@@ -490,23 +512,25 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                             },
                           ),
                           const SizedBox(height: 16),
-                          const PrimaryButton(
-                            label: 'Pengiriman segera hadir',
-                            icon: Icons.event_busy_outlined,
-                            onPressed: null,
+                          PrimaryButton(
+                            label: vm.isSaving
+                                ? 'Membuka WhatsApp...'
+                                : 'Daftar via WhatsApp',
+                            icon: Icons.chat,
+                            onPressed: vm.isSaving ? null : () => _submit(vm),
                           ),
                           const SizedBox(height: 12),
                           const Row(
                             children: [
                               Icon(
-                                Icons.chat_bubble_outline,
+                                Icons.info_outline,
                                 size: 18,
                                 color: AppColors.workshopMuted,
                               ),
                               SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'Pengiriman ke WhatsApp dan penyimpanan akan tersedia setelah integrasi backend selesai.',
+                                  'Pesan akan terbuka di WhatsApp. Tekan Kirim di WhatsApp untuk mengirim pendaftaran kepada pengrajin.',
                                   style: TextStyle(
                                     fontSize: 13,
                                     color: AppColors.workshopMuted,

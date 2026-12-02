@@ -1,17 +1,14 @@
 import 'package:flutter/foundation.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:keramik_dinoyo_mobile/features/workshops/data/models/workshop.dart';
-import 'package:keramik_dinoyo_mobile/features/workshops/data/repositories/workshop_repository.dart';
 
 class DaftarWorkshopViewModel extends ChangeNotifier {
   DaftarWorkshopViewModel({
     required this.workshop,
-    required WorkshopRepository repository,
-  })  : _repository = repository,
-        dates = _nextDays(3);
+  }) : dates = _nextDays(3);
 
   final Workshop workshop;
-  final WorkshopRepository _repository;
 
   /// Tiga hari ke depan yang bisa dipilih.
   final List<DateTime> dates;
@@ -39,6 +36,7 @@ class DaftarWorkshopViewModel extends ChangeNotifier {
   }
 
   void selectDate(int index) {
+    if (index < 0 || index >= dates.length) return;
     _dateIndex = index;
     notifyListeners();
   }
@@ -55,12 +53,25 @@ class DaftarWorkshopViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Ambil angka saja, buang awalan 0 atau 62.
+  /// Ambil angka saja, buang awalan 0 atau 62.
   static String digitsOf(String raw) {
     var d = raw.replaceAll(RegExp(r'[^0-9]'), '');
     if (d.startsWith('62')) d = d.substring(2);
     if (d.startsWith('0')) d = d.substring(1);
     return d;
+  }
+
+  /// Normalisasi nomor WhatsApp pengrajin menjadi format internasional.
+  static String normalizeRecipient(String raw) {
+    var digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+
+    if (digits.startsWith('0')) {
+      digits = '62${digits.substring(1)}';
+    } else if (!digits.startsWith('62')) {
+      digits = '62$digits';
+    }
+
+    return digits;
   }
 
   String? validateName(String? value) {
@@ -72,50 +83,101 @@ class DaftarWorkshopViewModel extends ChangeNotifier {
 
   String? validatePhone(String? value) {
     final d = digitsOf(value ?? '');
-    if (d.length < 9 || d.length > 12) return 'Nomor WhatsApp tidak valid';
+    if (d.length < 9 || d.length > 12) {
+      return 'Nomor WhatsApp tidak valid';
+    }
     return null;
   }
 
-  /// true kalau pendaftaran tercatat. Kalau gagal, pesannya ada di [error].
-  Future<bool> submit({
+  String _formatDate(DateTime date) {
+    const months = [
+      'Januari',
+      'Februari',
+      'Maret',
+      'April',
+      'Mei',
+      'Juni',
+      'Juli',
+      'Agustus',
+      'September',
+      'Oktober',
+      'November',
+      'Desember',
+    ];
+
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
+  }
+
+  /// Membuka WhatsApp pengrajin dengan pesan pendaftaran yang sudah diisi.
+  /// Tidak menyimpan pendaftaran ke database.
+  Future<bool> sendToWhatsApp({
     required String name,
     required String phone,
     required String note,
   }) async {
     if (_saving) return false;
 
+    final recipient = normalizeRecipient(workshop.whatsapp);
+
+    if (recipient.length < 10 || recipient.length > 15) {
+      _error = 'Nomor WhatsApp pengrajin belum tersedia atau tidak valid.';
+      notifyListeners();
+      return false;
+    }
+
     _saving = true;
     _error = '';
     notifyListeners();
 
     try {
-      await _repository.registerWorkshop(
-        Registration(
-          workshopId: workshop.id,
-          workshopTitle: workshop.title,
-          visitDate: selectedDate,
-          participants: _count,
-          name: name.trim(),
-          phone: '62${digitsOf(phone)}',
-          note: note.trim(),
-          total: total,
-          createdAt: DateTime.now(),
-        ),
+      final message = StringBuffer()
+        ..writeln('Halo, saya ingin mendaftar workshop:')
+        ..writeln()
+        ..writeln('Nama Workshop: ${workshop.title}')
+        ..writeln('Nama Peserta: ${name.trim()}')
+        ..writeln('Nomor WhatsApp: 62${digitsOf(phone)}')
+        ..writeln('Tanggal Kunjungan: ${_formatDate(selectedDate)}')
+        ..writeln('Jumlah Peserta: $_count orang');
+
+      if (workshop.price > 0) {
+        message.writeln('Total Estimasi: Rp$total');
+      }
+
+      if (note.trim().isNotEmpty) {
+        message
+          ..writeln()
+          ..writeln('Catatan: ${note.trim()}');
+      }
+
+      message
+        ..writeln()
+        ..write('Mohon informasi ketersediaan jadwal. Terima kasih.');
+
+      final uri = Uri.https(
+        'wa.me',
+        '/$recipient',
+        {'text': message.toString()},
       );
 
-      _saving = false;
-      notifyListeners();
-      return true;
+      final opened = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (!opened) {
+        _error = 'WhatsApp tidak dapat dibuka. Coba lagi.';
+      }
+
+      return opened;
     } catch (_) {
-      _saving = false;
-      _error = 'Pendaftaran gagal. Coba lagi.';
-      notifyListeners();
+      _error = 'Gagal membuka WhatsApp. Periksa koneksi dan coba lagi.';
       return false;
+    } finally {
+      _saving = false;
+      notifyListeners();
     }
   }
 
-  // Layar bisa ditutup saat proses berjalan, jadi jangan memberi tahu pendengar
-  // yang sudah tidak ada.
   @override
   void notifyListeners() {
     if (!_disposed) super.notifyListeners();

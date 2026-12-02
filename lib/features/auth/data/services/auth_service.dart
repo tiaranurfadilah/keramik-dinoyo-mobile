@@ -20,7 +20,6 @@ class AuthService {
 
   String get firstName {
     final parts = currentName.trim().split(RegExp(r'\s+'));
-
     return parts.isEmpty || parts.first.isEmpty
         ? 'Pengunjung'
         : parts.first;
@@ -29,7 +28,7 @@ class AuthService {
   // LOGIN KHUSUS CUSTOMER MOBILE
   Future<void> login(String email, String password) async {
     final response = await _apiClient.post(
-      '/login',
+      '/customer/login',
       body: {
         'email': email.trim(),
         'password': password,
@@ -48,7 +47,7 @@ class AuthService {
     }
 
     try {
-      final response = await _apiClient.get('/me');
+      final response = await _apiClient.get('/customer/me');
 
       if (response is! Map<String, dynamic> ||
           response['success'] != true ||
@@ -61,9 +60,7 @@ class AuthService {
       }
 
       final data = response['data'] as Map<String, dynamic>;
-      final user = data['user'];
-
-      _applyUser(user);
+      _applyUser(data['user']);
 
       return true;
     } on ApiException catch (error) {
@@ -73,7 +70,6 @@ class AuthService {
         await _clearLocalSession();
         return false;
       }
-
       rethrow;
     }
   }
@@ -122,7 +118,6 @@ class AuthService {
     }
 
     await _tokenStorage.write(token);
-
     _applyUser(user);
   }
 

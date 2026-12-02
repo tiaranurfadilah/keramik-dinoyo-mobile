@@ -4,6 +4,7 @@ import 'package:keramik_dinoyo_mobile/config/api_config.dart';
 class Benefit {
   final String title;
   final String text;
+
   const Benefit(this.title, this.text);
 }
 
@@ -11,6 +12,7 @@ class WorkshopSession {
   final String label;
   final String time;
   final String left;
+
   const WorkshopSession(this.label, this.time, this.left);
 }
 
@@ -76,25 +78,43 @@ class Workshop {
     final title = json['title'];
 
     if (id == null || title is! String || title.trim().isEmpty) {
-      throw const FormatException('Format workshop dari backend tidak valid.');
+      throw const FormatException(
+        'Format workshop dari backend tidak valid.',
+      );
     }
 
     String optional(Object? value, [String fallback = '']) =>
-        value is String && value.trim().isNotEmpty ? value.trim() : fallback;
+        value is String && value.trim().isNotEmpty
+            ? value.trim()
+            : fallback;
 
     final description = optional(
       json['description'],
       'Deskripsi belum tersedia.',
     );
-    final instructor = optional(json['instructor'], 'Belum tersedia');
-    final location = optional(json['location'], 'Lokasi belum tersedia');
-    final date = optional(json['date'], 'Tanggal belum tersedia');
+
+    final instructor = optional(
+      json['instructor'],
+      'Belum tersedia',
+    );
+
+    final location = optional(
+      json['location'],
+      'Lokasi belum tersedia',
+    );
+
+    final date = optional(
+      json['date'],
+      'Tanggal belum tersedia',
+    );
+
     final start = optional(json['start_time']);
     final end = optional(json['end_time']);
     final image = optional(json['image']);
     final whatsapp = optional(json['whatsapp']);
 
     final rawCapacity = json['capacity'];
+
     final capacity = rawCapacity is num
         ? rawCapacity.toInt()
         : int.tryParse('$rawCapacity') ?? 0;
@@ -117,9 +137,12 @@ class Workshop {
       capacity: capacity,
       rating: 0,
       reviewCount: 0,
-      image: image.isEmpty ? '' : ApiConfig.resolveImageUrl(image),
+      image: image.isEmpty
+          ? ''
+          : ApiConfig.resolveImageUrl(image),
       mapImage: '',
-      slotNote: 'Tanggal: $date · ${optional(json['status'], 'status belum tersedia')}',
+      slotNote:
+          'Tanggal: $date · ${optional(json['status'], 'status belum tersedia')}',
       tags: const [],
       benefits: const [],
       instructor: instructor,
@@ -189,17 +212,43 @@ class Registration {
 }
 
 class Review {
+  final String? id;
   final String target;
+  final String userName;
   final int rating;
   final List<String> tags;
   final String text;
   final DateTime createdAt;
 
   const Review({
+    this.id,
     required this.target,
+    this.userName = '',
     required this.rating,
     required this.tags,
     required this.text,
     required this.createdAt,
   });
+
+  factory Review.fromJson(Map<String, dynamic> json) {
+    final user = json['user'];
+    final rawTags = json['tags'];
+
+    return Review(
+      id: json['id']?.toString(),
+      target: 'Pengalaman di Kampung Keramik Dinoyo',
+      userName: user is Map
+          ? (user['name']?.toString() ?? '')
+          : '',
+      rating: (json['rating'] as num?)?.toInt() ?? 0,
+      tags: rawTags is List
+          ? rawTags.whereType<String>().toList()
+          : [],
+      text: json['comment']?.toString() ?? '',
+      createdAt: DateTime.tryParse(
+            json['created_at']?.toString() ?? '',
+          )?.toLocal() ??
+          DateTime.now(),
+    );
+  }
 }

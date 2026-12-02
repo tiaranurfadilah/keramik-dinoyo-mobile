@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -8,19 +9,37 @@ import 'package:keramik_dinoyo_mobile/features/workshops/viewmodels/review_viewm
 import 'package:keramik_dinoyo_mobile/features/workshops/widgets/workshop_widgets.dart';
 import 'beri_ulasan_screen.dart';
 
-class UlasanAndaScreen extends StatelessWidget {
+class UlasanAndaScreen extends StatefulWidget {
   const UlasanAndaScreen({super.key});
 
   @override
+  State<UlasanAndaScreen> createState() => _UlasanAndaScreenState();
+}
+
+class _UlasanAndaScreenState extends State<UlasanAndaScreen> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<ReviewViewModel>().fetchPublicReviews();
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // Daftar ikut berubah sendiri setiap ada ulasan baru.
-    final List<Review> reviews = context.watch<ReviewViewModel>().reviews;
+    final vm = context.watch<ReviewViewModel>();
+    final List<Review> reviews = vm.reviews;
 
     return Scaffold(
       backgroundColor: AppColors.workshopBackground,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const BeriUlasanScreen()),
+          MaterialPageRoute<void>(
+            builder: (_) => const BeriUlasanScreen(),
+          ),
         ),
         backgroundColor: AppColors.workshopPrimary,
         foregroundColor: Colors.white,
@@ -30,50 +49,77 @@ class UlasanAndaScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const KHeader(title: 'Ulasan Anda'),
+            const KHeader(title: 'Ulasan Pengunjung'),
             Expanded(
-              child: reviews.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.rate_review_outlined,
-                              size: 48,
-                              color: AppColors.workshopMuted,
+              child: vm.isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : vm.error.isNotEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  vm.error,
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 12),
+                                ElevatedButton(
+                                  onPressed: vm.fetchPublicReviews,
+                                  child: const Text('Coba Lagi'),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'Belum ada ulasan',
-                              style: AppText.sans(
-                                size: 18,
-                                weight: FontWeight.w800,
-                                color: AppColors.workshopText,
+                          ),
+                        )
+                      : reviews.isEmpty
+                          ? Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(32),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.rate_review_outlined,
+                                      size: 48,
+                                      color: AppColors.workshopMuted,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      'Belum ada ulasan',
+                                      style: AppText.sans(
+                                        size: 18,
+                                        weight: FontWeight.w800,
+                                        color: AppColors.workshopText,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'Jadilah pengunjung pertama yang berbagi pengalaman!',
+                                      textAlign: TextAlign.center,
+                                      style: AppText.sans(
+                                        size: 14,
+                                        color: AppColors.workshopMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : RefreshIndicator(
+                              onRefresh: vm.fetchPublicReviews,
+                              child: ListView.separated(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20, 4, 20, 96,
+                                ),
+                                itemCount: reviews.length,
+                                separatorBuilder: (_, __) =>
+                                    const SizedBox(height: 14),
+                                itemBuilder: (context, index) =>
+                                    _ReviewCard(review: reviews[index]),
                               ),
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Ulasan yang kamu kirim akan muncul di sini.',
-                              textAlign: TextAlign.center,
-                              style: AppText.sans(
-                                size: 14,
-                                color: AppColors.workshopMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
-                      itemCount: reviews.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: 14),
-                      itemBuilder: (context, index) =>
-                          _ReviewCard(review: reviews[index]),
-                    ),
             ),
           ],
         ),
@@ -95,11 +141,21 @@ class _ReviewCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            review.target,
+            review.userName.isNotEmpty
+                ? review.userName
+                : 'Pengunjung Kampung Keramik',
             style: AppText.sans(
-              size: 17,
+              size: 16,
               weight: FontWeight.w800,
               color: AppColors.workshopText,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            review.target,
+            style: AppText.sans(
+              size: 13,
+              color: AppColors.workshopMuted,
             ),
           ),
           const SizedBox(height: 8),
@@ -111,7 +167,10 @@ class _ReviewCard extends StatelessWidget {
               StarRow(value: review.rating.toDouble(), size: 20),
               Text(
                 tanggalLengkap(review.createdAt),
-                style: AppText.sans(size: 13, color: AppColors.workshopMuted),
+                style: AppText.sans(
+                  size: 13,
+                  color: AppColors.workshopMuted,
+                ),
               ),
             ],
           ),
@@ -121,7 +180,8 @@ class _ReviewCard extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final t in review.tags) Pill(text: t, fontSize: 12)
+                for (final tag in review.tags)
+                  Pill(text: tag, fontSize: 12),
               ],
             ),
           ],

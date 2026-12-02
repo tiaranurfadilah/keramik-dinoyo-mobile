@@ -1,3 +1,4 @@
+
 import 'package:flutter/foundation.dart';
 
 import 'package:keramik_dinoyo_mobile/features/workshops/data/models/workshop.dart';
@@ -11,24 +12,47 @@ class ReviewViewModel extends ChangeNotifier {
   static const int minChars = 10;
 
   bool _saving = false;
+  bool _loading = false;
   String _error = '';
 
   bool get isSaving => _saving;
+  bool get isLoading => _loading;
   String get error => _error;
+
   List<Review> get reviews => _repository.reviews;
 
   String? validate({required int rating, required String text}) {
     if (rating < 1) return 'Pilih jumlah bintang dulu.';
+
     if (text.trim().length < minChars) {
       return 'Ceritakan pengalamanmu minimal $minChars huruf.';
     }
+
     return null;
   }
 
   void clearError() {
     if (_error.isEmpty) return;
+
     _error = '';
     notifyListeners();
+  }
+
+  Future<void> fetchPublicReviews() async {
+    if (_loading) return;
+
+    _loading = true;
+    _error = '';
+    notifyListeners();
+
+    try {
+      await _repository.fetchPublicReviews();
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      _loading = false;
+      notifyListeners();
+    }
   }
 
   Future<bool> submit({
@@ -65,9 +89,9 @@ class ReviewViewModel extends ChangeNotifier {
       _saving = false;
       notifyListeners();
       return true;
-    } catch (_) {
+    } catch (e) {
       _saving = false;
-      _error = 'Ulasan gagal dikirim. Coba lagi.';
+      _error = 'Ulasan gagal dikirim: $e';
       notifyListeners();
       return false;
     }

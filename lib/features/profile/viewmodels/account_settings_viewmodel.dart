@@ -9,8 +9,10 @@ class AccountSettingsViewModel extends ChangeNotifier {
 
   // Hanya tersimpan di memori aplikasi.
   bool _notifications = true;
+  Uint8List? _profilePhoto;
 
   bool get notificationsEnabled => _notifications;
+  Uint8List? get profilePhoto => _profilePhoto;
 
   String get name {
     final value = _auth.name.trim();
@@ -43,6 +45,16 @@ class AccountSettingsViewModel extends ChangeNotifier {
     }
 
     return null;
+  }
+
+  String? validatePhone(String? value) =>
+      value == null || value.trim().isEmpty
+          ? 'Nomor WhatsApp wajib diisi.'
+          : null;
+
+  void setProfilePhoto(Uint8List photo) {
+    _profilePhoto = photo;
+    notifyListeners();
   }
 
   Future<void> saveProfile({

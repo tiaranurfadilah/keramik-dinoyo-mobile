@@ -6,6 +6,8 @@ import 'package:keramik_dinoyo_mobile/features/auth/data/repositories/auth_repos
 import 'package:keramik_dinoyo_mobile/shared/theme/app_theme.dart';
 import 'package:keramik_dinoyo_mobile/features/profile/viewmodels/account_settings_viewmodel.dart';
 import 'package:keramik_dinoyo_mobile/features/auth/screens/login_screen.dart';
+import 'edit_profil_screen.dart';
+import 'ubah_kata_sandi_screen.dart';
 
 class PengaturanAkunScreen extends StatelessWidget {
   const PengaturanAkunScreen({super.key});
@@ -22,42 +24,21 @@ class PengaturanAkunScreen extends StatelessWidget {
 class _SettingsView extends StatelessWidget {
   const _SettingsView();
 
-  void _snack(BuildContext context, String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+  void _editProfile(
+    BuildContext context,
+    AccountSettingsViewModel viewModel,
+  ) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EditProfilScreen(viewModel: viewModel),
+      ),
+    );
   }
 
-  Future<void> _editProfile(BuildContext context) async {
-    _snack(context, 'Backend belum menyediakan endpoint untuk mengubah profil.');
-  }
-
-  void _showPasswordInfo(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.background,
-        title: Text(
-          'Ubah kata sandi',
-          style: AppText.sans(size: 20, weight: FontWeight.w800),
-        ),
-        content: Text(
-          'Penggantian kata sandi akan tersedia setelah akun tersambung ke server.',
-          style: AppText.sans(size: 14, color: AppColors.brown, height: 1.5),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
-              'Mengerti',
-              style: AppText.sans(
-                size: 14,
-                weight: FontWeight.w700,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-        ],
+  void _openPasswordScreen(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const UbahKataSandiScreen(),
       ),
     );
   }
@@ -178,14 +159,23 @@ class _SettingsView extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.background, width: 5),
             ),
-            child: Text(
-              vm.initial,
-              style: AppText.sans(
-                size: 40,
-                weight: FontWeight.w800,
-                color: AppColors.sageDark,
-              ),
-            ),
+            child: vm.profilePhoto == null
+                ? Text(
+                    vm.initial,
+                    style: AppText.sans(
+                      size: 40,
+                      weight: FontWeight.w800,
+                      color: AppColors.sageDark,
+                    ),
+                  )
+                : ClipOval(
+                    child: Image.memory(
+                      vm.profilePhoto!,
+                      width: 96,
+                      height: 96,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
           ),
           const SizedBox(height: 16),
           Text(
@@ -208,10 +198,7 @@ class _SettingsView extends StatelessWidget {
             width: double.infinity,
             height: 50,
             child: TextButton.icon(
-              onPressed: () => _snack(
-                context,
-                'Backend belum menyediakan endpoint untuk mengubah profil.',
-              ),
+              onPressed: () => _editProfile(context, vm),
               style: TextButton.styleFrom(
                 backgroundColor: const Color(0xFFE8E5E0),
                 foregroundColor: AppColors.ink,
@@ -219,7 +206,7 @@ class _SettingsView extends StatelessWidget {
               ),
               icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
               label: Text(
-                'Edit profil belum tersedia',
+                'Edit Profil',
                 style: AppText.sans(size: 15, weight: FontWeight.w700),
               ),
             ),
@@ -241,14 +228,14 @@ class _SettingsView extends StatelessWidget {
             icon: Icons.person_outline,
             title: 'Informasi pribadi',
             subtitle: 'Nama, email, nomor WhatsApp',
-            onTap: () => _editProfile(context),
+            onTap: () => _editProfile(context, vm),
           ),
           const _Divider(),
           _Option(
             icon: Icons.lock_outline,
             title: 'Ubah kata sandi',
             subtitle: 'Perbarui kata sandi akun',
-            onTap: () => _showPasswordInfo(context),
+            onTap: () => _openPasswordScreen(context),
           ),
           const _Divider(),
           _Option(
@@ -263,148 +250,6 @@ class _SettingsView extends StatelessWidget {
             onTap: () => vm.setNotifications(!vm.notificationsEnabled),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ProfileDraft {
-  final String name;
-  final String email;
-  final String phone;
-
-  const _ProfileDraft(this.name, this.email, this.phone);
-}
-
-// Dialog memegang kontrolernya sendiri, jadi aman saat animasi tutup berjalan.
-class _EditProfileDialog extends StatefulWidget {
-  final AccountSettingsViewModel vm;
-
-  const _EditProfileDialog({required this.vm});
-
-  @override
-  State<_EditProfileDialog> createState() => _EditProfileDialogState();
-}
-
-class _EditProfileDialogState extends State<_EditProfileDialog> {
-  final _formKey = GlobalKey<FormState>();
-  late final _nameCtrl = TextEditingController(text: widget.vm.rawName);
-  late final _emailCtrl = TextEditingController(text: widget.vm.rawEmail);
-  late final _phoneCtrl = TextEditingController(text: widget.vm.rawPhone);
-
-  @override
-  void dispose() {
-    _nameCtrl.dispose();
-    _emailCtrl.dispose();
-    _phoneCtrl.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    if (!_formKey.currentState!.validate()) return;
-
-    Navigator.of(context).pop(
-      _ProfileDraft(_nameCtrl.text, _emailCtrl.text, _phoneCtrl.text),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      backgroundColor: AppColors.background,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      title: Text(
-        'Informasi pribadi',
-        style: AppText.sans(size: 20, weight: FontWeight.w800),
-      ),
-      content: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _Field(
-                controller: _nameCtrl,
-                label: 'Nama',
-                keyboardType: TextInputType.name,
-                validator: widget.vm.validateName,
-              ),
-              const SizedBox(height: 12),
-              _Field(
-                controller: _emailCtrl,
-                label: 'Email',
-                keyboardType: TextInputType.emailAddress,
-                validator: widget.vm.validateEmail,
-              ),
-              const SizedBox(height: 12),
-              _Field(
-                controller: _phoneCtrl,
-                label: 'Nomor WhatsApp',
-                keyboardType: TextInputType.phone,
-              ),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(
-            'Batal',
-            style: AppText.sans(size: 14, color: AppColors.brown),
-          ),
-        ),
-        ElevatedButton(
-          onPressed: _save,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-          ),
-          child: Text(
-            'Simpan',
-            style: AppText.sans(
-              size: 14,
-              weight: FontWeight.w700,
-              color: Colors.white,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Field extends StatelessWidget {
-  final TextEditingController controller;
-  final String label;
-  final TextInputType keyboardType;
-  final String? Function(String?)? validator;
-
-  const _Field({
-    required this.controller,
-    required this.label,
-    this.keyboardType = TextInputType.text,
-    this.validator,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      keyboardType: keyboardType,
-      validator: validator,
-      style: AppText.sans(size: 14),
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: AppText.sans(size: 13, color: AppColors.brown),
-        filled: true,
-        fillColor: AppColors.surface,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
       ),
     );
   }

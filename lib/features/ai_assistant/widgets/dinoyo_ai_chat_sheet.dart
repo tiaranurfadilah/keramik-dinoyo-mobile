@@ -438,7 +438,7 @@ class _MessageComposerState extends State<_MessageComposer> {
     final canSend = _controller.text.trim().isNotEmpty && !widget.isSending;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(
+      padding: const EdgeInsets.fromLTRB(
         14,
         10,
         14,

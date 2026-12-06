@@ -123,20 +123,20 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                   children: [
-                    Block(
+                    const Block(
                       color: AppColors.workshopPrimarySoft,
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.info_outline,
                             color: AppColors.workshopPrimary,
                           ),
-                          const SizedBox(width: 12),
+                          SizedBox(width: 12),
                           Expanded(
                             child: Text(
                               'Isi rincian pendaftaran. Setelah menekan tombol, WhatsApp pengrajin akan terbuka dengan pesan yang sudah disiapkan.',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 color: AppColors.workshopText,
                                 height: 1.45,

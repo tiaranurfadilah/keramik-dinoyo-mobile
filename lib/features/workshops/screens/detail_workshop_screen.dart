@@ -6,6 +6,7 @@ import 'package:keramik_dinoyo_mobile/shared/theme/app_theme.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/viewmodels/detail_workshop_viewmodel.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/screens/daftar_workshop_screen.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/widgets/workshop_widgets.dart';
+import 'package:keramik_dinoyo_mobile/shared/widgets/map_preview.dart';
 
 class DetailWorkshopScreen extends StatelessWidget {
   final Workshop workshop;
@@ -287,91 +288,58 @@ class _DetailView extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  GestureDetector(
-                    onTap: () => _openMap(context),
-                    child: Block(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.explore_outlined,
-                                      color: AppColors.workshopPrimary),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    'Peta Lokasi Studio',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.workshopText,
-                                    ),
+                  Block(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.explore_outlined,
+                                    color: AppColors.workshopPrimary),
+                                SizedBox(width: 8),
+                                Text(
+                                  'Peta Lokasi Studio',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.workshopText,
                                   ),
-                                ],
-                              ),
-                              Text(
-                                w.mapNote,
-                                textAlign: TextAlign.right,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.workshopMuted,
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          if (w.mapImage.isEmpty)
-                            Container(
-                              height: 150,
-                              decoration: BoxDecoration(
-                                color: AppColors.workshopPrimarySoft,
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.location_on_outlined,
-                                      size: 34,
-                                      color: AppColors.workshopPrimary,
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      'Pratinjau peta belum tersedia',
-                                      style: AppText.sans(
-                                        size: 14,
-                                        weight: FontWeight.w700,
-                                        color: AppColors.workshopPrimary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            )
-                          else
-                            ArtImage(
-                              path: w.mapImage,
-                              height: 150,
-                              borderRadius: BorderRadius.circular(16),
+                              ],
                             ),
-                          const SizedBox(height: 10),
-                          const Text(
-                            'Ketuk untuk membuka di Google Maps',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.workshopPrimary,
+                            Text(
+                              w.mapNote,
+                              textAlign: TextAlign.right,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.workshopMuted,
+                              ),
                             ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        MapPreview(
+                          location: 'Dinoyo, Malang',
+                          onOpenDirections: () => _openMap(context),
+                          height: 150,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Geser atau perbesar peta. Rute akan membuka alamat studio di Google Maps.',
+                          style: AppText.sans(
+                            size: 13,
+                            weight: FontWeight.w600,
+                            color: AppColors.workshopPrimary,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

@@ -10,6 +10,7 @@ import 'package:keramik_dinoyo_mobile/features/workshops/data/repositories/works
 import 'package:keramik_dinoyo_mobile/shared/theme/app_theme.dart';
 import 'package:keramik_dinoyo_mobile/features/home/viewmodels/home_viewmodel.dart';
 import 'package:keramik_dinoyo_mobile/shared/widgets/common_widgets.dart';
+import 'package:keramik_dinoyo_mobile/shared/widgets/map_preview.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/screens/beri_ulasan_screen.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/screens/detail_workshop_screen.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/screens/ulasan_anda_screen.dart';
@@ -62,9 +63,11 @@ class _HomeView extends StatelessWidget {
   }
 
   Future<void> _openMaps(BuildContext context) async {
-    final uri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=Kampung+Keramik+Dinoyo+Malang',
-    );
+    final uri = Uri.https('www.google.com', '/maps/dir/', {
+      'api': '1',
+      'destination':
+          'Jl Mayor Jenderal M.T. Haryono IX 9 65144 Dinoyo Jawa Timur',
+    });
 
     var ok = false;
     try {
@@ -839,63 +842,14 @@ class _HomeView extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Jl. MT Haryono No. 336, Dinoyo, Malang',
+            'Jl. Mayor Jenderal M.T. Haryono IX 9, Dinoyo, Malang',
             style: AppText.sans(size: 14, color: AppColors.brown),
           ),
           const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: SizedBox(
-              height: 140,
-              width: double.infinity,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  const Positioned.fill(
-                    child: AssetPic(
-                      'assets/images/map.png',
-                      fallbackColor: Color(0xFFE4EAE0),
-                      fallbackIcon: Icons.map_outlined,
-                      fallbackIconSize: 40,
-                      fallbackIconColor: Color(0xFFA9B8A5),
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(999),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x22000000),
-                          blurRadius: 8,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.place,
-                          size: 16,
-                          color: AppColors.primary,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Kampung Dinoyo',
-                          style:
-                              AppText.sans(size: 13, weight: FontWeight.w600),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          MapPreview(
+            location: 'Dinoyo, Malang',
+            onOpenDirections: () => _openMaps(context),
+            height: 140,
           ),
           const SizedBox(height: 14),
           SizedBox(
@@ -912,7 +866,7 @@ class _HomeView extends StatelessWidget {
               ),
               icon: const Icon(Icons.map_outlined, size: 20),
               label: Text(
-                'Buka Google Maps',
+                'Lihat rute di Google Maps',
                 style: AppText.sans(
                   size: 15,
                   weight: FontWeight.w600,

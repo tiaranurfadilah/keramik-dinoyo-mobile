@@ -9,6 +9,7 @@ import 'package:keramik_dinoyo_mobile/features/profile/viewmodels/profile_viewmo
 import 'package:keramik_dinoyo_mobile/features/auth/screens/login_screen.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/screens/ulasan_anda_screen.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/screens/workshop_saya_screen.dart';
+import 'bantuan_screen.dart';
 import 'pengaturan_akun_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -28,12 +29,6 @@ class ProfileScreen extends StatelessWidget {
 
 class _ProfileView extends StatelessWidget {
   const _ProfileView();
-
-  void _toast(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
 
   // Buka layar lain, lalu segarkan Profil saat kembali.
   Future<void> _open(BuildContext context, Widget page) async {
@@ -146,11 +141,8 @@ class _ProfileView extends StatelessWidget {
               iconColor: AppColors.brown,
               iconBackground: const Color(0xFFE8E5E0),
               title: 'Bantuan',
-              subtitle: 'Kontak pengrajin dan panduan',
-              onTap: () => _toast(
-                context,
-                'Untuk bertanya tentang karya, buka detail produk lalu pilih Hubungi Pengrajin.',
-              ),
+              subtitle: 'Panduan dan pertanyaan umum',
+              onTap: () => _open(context, const BantuanScreen()),
             ),
             const SizedBox(height: 26),
             SizedBox(

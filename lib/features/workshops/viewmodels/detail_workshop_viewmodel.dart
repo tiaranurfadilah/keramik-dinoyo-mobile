@@ -9,8 +9,7 @@ class DetailWorkshopViewModel {
 
   String get priceText => 'Harga belum tersedia';
 
-  String get ratingText =>
-      'Data ulasan belum tersedia';
+  String get ratingText => 'Data ulasan belum tersedia';
 
   String get sessionTimes =>
       workshop.sessions.map((s) => '${s.label} (${s.time})').join(' & ');
@@ -18,11 +17,11 @@ class DetailWorkshopViewModel {
   String get capacityText =>
       'Maksimal ${workshop.capacity} orang per sesi agar pendampingan tetap fokus dan personal.';
 
-  /// Membuka lokasi studio di Google Maps. true kalau berhasil dibuka.
+  /// Membuka petunjuk arah ke studio di Google Maps.
   Future<bool> openMap() async {
-    final uri = Uri.https('www.google.com', '/maps/search/', {
+    final uri = Uri.https('www.google.com', '/maps/dir/', {
       'api': '1',
-      'query': '${workshop.studio} ${workshop.address}',
+      'destination': workshop.address,
     });
 
     try {

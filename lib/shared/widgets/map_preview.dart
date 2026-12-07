@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import 'package:keramik_dinoyo_mobile/shared/theme/app_theme.dart';
 
@@ -10,8 +9,6 @@ class MapPreview extends StatelessWidget {
     this.onOpenDirections,
     this.height = 140,
   });
-
-  static const _dinoyoCenter = LatLng(-7.9411924, 112.6097023);
 
   final String location;
   final VoidCallback? onOpenDirections;
@@ -26,20 +23,11 @@ class MapPreview extends StatelessWidget {
         width: double.infinity,
         child: Stack(
           children: [
-            const GoogleMap(
-              initialCameraPosition: CameraPosition(
-                target: _dinoyoCenter,
-                zoom: 15,
-              ),
-              mapType: MapType.normal,
-              scrollGesturesEnabled: true,
-              zoomGesturesEnabled: true,
-              compassEnabled: true,
-              mapToolbarEnabled: false,
-              myLocationButtonEnabled: false,
-              zoomControlsEnabled: false,
-              rotateGesturesEnabled: false,
-              tiltGesturesEnabled: false,
+            Image.asset(
+              'assets/images/dinoyo_map_preview.png',
+              width: double.infinity,
+              height: height,
+              fit: BoxFit.cover,
             ),
             Positioned(
               top: 8,

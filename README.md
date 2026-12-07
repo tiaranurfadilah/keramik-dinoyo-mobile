@@ -111,22 +111,12 @@ network, and the firewall must allow port 5050. Android debug builds allow
 HTTP cleartext traffic; iOS allows local networking. Use HTTPS for a deployed
 backend.
 
-## Google Maps
+## Map preview
 
-The Android app displays an interactive Google Map around Dinoyo. Enable
-**Maps SDK for Android** and billing in Google Cloud, then restrict the API key
-to this Android app (`com.example.keramik_dinoyo_mobile`) and its signing
-certificate SHA-1 (debug for development, release for publishing). Restrict the
-key to the Maps SDK for Android. Keep the key out of source control. Add it to
-the ignored `android/local.properties` file:
-
-```properties
-MAPS_API_KEY=your_restricted_key
-```
-
-Alternatively, provide `MAPS_API_KEY` as an environment variable when
-building. The map is centered on the Dinoyo area; the route button opens Google
-Maps with the studio address.
+The Dinoyo location card uses a bundled static OpenStreetMap preview with a
+location marker, so the preview works offline and does not require a Google
+Maps SDK or API key. The route button opens the location in Google Maps.
+Map data © OpenStreetMap contributors.
 
 Authentication calls `POST /api/register`, `POST /api/login`, `GET /api/me`,
 and `POST /api/logout` using Bearer JWT tokens. The app stores the token in

@@ -140,14 +140,21 @@ class _ExploreViewState extends State<_ExploreView> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.86,
-        minChildSize: 0.55,
-        maxChildSize: 0.96,
-        builder: (context, scrollController) => ChangeNotifierProvider(
-          create: (_) => DinoyoAiViewModel(),
-          child: DinoyoAiChatSheet(scrollController: scrollController),
+      builder: (sheetContext) => AnimatedPadding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+        ),
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        child: DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.86,
+          minChildSize: 0.55,
+          maxChildSize: 0.96,
+          builder: (context, scrollController) => ChangeNotifierProvider(
+            create: (_) => DinoyoAiViewModel(),
+            child: DinoyoAiChatSheet(scrollController: scrollController),
+          ),
         ),
       ),
     );

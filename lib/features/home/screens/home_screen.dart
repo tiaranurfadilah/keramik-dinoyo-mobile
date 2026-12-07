@@ -65,8 +65,7 @@ class _HomeView extends StatelessWidget {
   Future<void> _openMaps(BuildContext context) async {
     final uri = Uri.https('www.google.com', '/maps/dir/', {
       'api': '1',
-      'destination':
-          'Jl Mayor Jenderal M.T. Haryono IX 9 65144 Dinoyo Jawa Timur',
+      'destination': '-7.9418156,112.6116907',
     });
 
     var ok = false;
@@ -99,14 +98,21 @@ class _HomeView extends StatelessWidget {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.86,
-        minChildSize: 0.55,
-        maxChildSize: 0.96,
-        builder: (context, scrollController) => ChangeNotifierProvider(
-          create: (_) => DinoyoAiViewModel(),
-          child: DinoyoAiChatSheet(scrollController: scrollController),
+      builder: (sheetContext) => AnimatedPadding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+        ),
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        child: DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.86,
+          minChildSize: 0.55,
+          maxChildSize: 0.96,
+          builder: (context, scrollController) => ChangeNotifierProvider(
+            create: (_) => DinoyoAiViewModel(),
+            child: DinoyoAiChatSheet(scrollController: scrollController),
+          ),
         ),
       ),
     );
@@ -842,12 +848,12 @@ class _HomeView extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Jl. Mayor Jenderal M.T. Haryono IX 9, Dinoyo, Malang',
+            'Jl. MT Haryono No. 336, Dinoyo, Malang, Jawa Timur, Indonesia',
             style: AppText.sans(size: 14, color: AppColors.brown),
           ),
           const SizedBox(height: 14),
           MapPreview(
-            location: 'Dinoyo, Malang',
+            location: 'Kampung Keramik Dinoyo',
             onOpenDirections: () => _openMaps(context),
             height: 140,
           ),

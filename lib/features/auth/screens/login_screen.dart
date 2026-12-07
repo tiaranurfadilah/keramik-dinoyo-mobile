@@ -90,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Masuk untuk melihat studio, workshop, dan karya keramik Dinoyo.',
+                      'Masuk untuk melihat studio, lokakarya, dan karya keramik Dinoyo.',
                       textAlign: TextAlign.center,
                       style: AppText.sans(
                         size: 14,
@@ -111,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Column(
                           children: [
                             AppTextField(
-                              label: 'Email',
+                              label: 'Alamat email',
                               hint: 'nama@email.com',
                               icon: Icons.mail_outline,
                               controller: _emailCtrl,

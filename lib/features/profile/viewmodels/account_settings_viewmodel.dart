@@ -20,7 +20,7 @@ class AccountSettingsViewModel extends ChangeNotifier {
   }
 
   String get email =>
-      _auth.email.isEmpty ? 'Email belum ditambahkan' : _auth.email;
+      _auth.email.isEmpty ? 'Alamat email belum ditambahkan' : _auth.email;
 
   String get initial => name[0].toUpperCase();
 
@@ -38,10 +38,12 @@ class AccountSettingsViewModel extends ChangeNotifier {
       value == null || value.trim().isEmpty ? 'Nama wajib diisi.' : null;
 
   String? validateEmail(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Email wajib diisi.';
+    if (value == null || value.trim().isEmpty) {
+      return 'Alamat email wajib diisi.';
+    }
 
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value.trim())) {
-      return 'Format email tidak valid.';
+      return 'Format alamat email tidak valid.';
     }
 
     return null;

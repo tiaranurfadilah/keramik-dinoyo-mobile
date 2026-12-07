@@ -50,7 +50,7 @@ class _StudioView extends StatelessWidget {
     await context.read<StudioViewModel>().copyInfo();
 
     if (!context.mounted) return;
-    _snack(context, 'Info studio berhasil disalin.');
+    _snack(context, 'Informasi studio berhasil disalin.');
   }
 
   Future<void> _openMap(BuildContext context) async {
@@ -97,7 +97,7 @@ class _StudioView extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            tooltip: 'Salin info studio',
+            tooltip: 'Salin informasi studio',
             onPressed: () => _copy(context),
             icon:
                 const Icon(Icons.share_outlined, color: AppColors.workshopText),
@@ -390,7 +390,7 @@ class _StudioView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Workshop di studio ini',
+            'Lokakarya di studio ini',
             style: AppText.sans(
               size: 12,
               weight: FontWeight.w700,
@@ -435,7 +435,7 @@ class _StudioView extends StatelessWidget {
             ),
             icon: const Icon(Icons.arrow_forward, size: 16),
             label: Text(
-              'Lihat workshop',
+              'Lihat lokakarya',
               style: AppText.sans(
                 size: 13,
                 weight: FontWeight.w700,
@@ -479,7 +479,7 @@ class _StudioView extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
           ),
           child: Text(
-            'Rating dirangkum dari ${vm.reviewCount} ulasan pada koleksi studio.',
+            'Penilaian dirangkum dari ${vm.reviewCount} ulasan pada koleksi studio.',
             style: AppText.sans(size: 13, color: AppColors.brown, height: 1.4),
           ),
         ),

@@ -41,7 +41,7 @@ class _DinoyoAiFloatingButtonState extends State<DinoyoAiFloatingButton> {
                     ),
                     const SizedBox(width: 7),
                     Text(
-                      'Butuh ide keramik atau info studio?',
+                      'Butuh ide keramik atau informasi studio?',
                       style: AppText.sans(
                         size: 11,
                         weight: FontWeight.w600,

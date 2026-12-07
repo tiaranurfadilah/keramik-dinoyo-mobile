@@ -79,7 +79,7 @@ class Workshop {
 
     if (id == null || title is! String || title.trim().isEmpty) {
       throw const FormatException(
-        'Data workshop tidak valid.',
+        'Format lokakarya dari backend tidak valid.',
       );
     }
 
@@ -124,7 +124,7 @@ class Workshop {
 
     return Workshop(
       id: id.toString(),
-      category: 'WORKSHOP KERAMIK',
+      category: 'LOKAKARYA KERAMIK',
       title: title.trim(),
       summary: description,
       headline: title.trim(),
@@ -147,7 +147,7 @@ class Workshop {
       tags: const [],
       benefits: const [],
       instructor: instructor,
-      instructorRole: 'Instruktur workshop',
+      instructorRole: 'Instruktur lokakarya',
       instructorBio: instructor,
       sessions: start.isEmpty || end.isEmpty
           ? const []

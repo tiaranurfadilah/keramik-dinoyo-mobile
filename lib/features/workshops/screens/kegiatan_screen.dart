@@ -70,7 +70,7 @@ class _KegiatanView extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Jadwal workshop yang tersedia dari pengelola.',
+                    'Jadwal lokakarya yang tersedia dari pengelola.',
                     style: AppText.sans(
                       size: 16,
                       color: AppColors.workshopMuted,

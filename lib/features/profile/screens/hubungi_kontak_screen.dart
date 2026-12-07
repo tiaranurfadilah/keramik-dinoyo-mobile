@@ -283,7 +283,7 @@ class _ContactView extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'GERABAH & KERAMIK DINOYO EST. 1957',
+                      'GERABAH & KERAMIK DINOYO SEJAK 1957',
                       textAlign: TextAlign.center,
                       style: AppText.sans(
                         size: 11,

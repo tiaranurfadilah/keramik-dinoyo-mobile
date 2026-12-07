@@ -23,7 +23,7 @@ class ProfileViewModel extends ChangeNotifier {
   }
 
   String get email =>
-      _auth.email.isEmpty ? 'Email belum ditambahkan' : _auth.email;
+      _auth.email.isEmpty ? 'Alamat email belum ditambahkan' : _auth.email;
 
   String get initial => name[0].toUpperCase();
 
@@ -42,7 +42,7 @@ class ProfileViewModel extends ChangeNotifier {
   int get reviewCount => _workshops.reviews.length;
 
   String get workshopSubtitle => registrationCount == 0
-      ? 'Belum ada workshop terdaftar'
+      ? 'Belum ada lokakarya terdaftar'
       : '$registrationCount pendaftaran';
 
   String get workshopBadge => '$upcomingCount Aktif';

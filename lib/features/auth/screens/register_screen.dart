@@ -110,7 +110,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 12),
                     AppTextField(
-                      label: 'Email',
+                      label: 'Alamat email',
                       hint: 'nama@email.com',
                       icon: Icons.mail_outline,
                       controller: _emailCtrl,

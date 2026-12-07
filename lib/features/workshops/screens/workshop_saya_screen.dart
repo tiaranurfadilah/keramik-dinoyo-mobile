@@ -33,7 +33,7 @@ class _WorkshopSayaView extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const KHeader(title: 'Workshop Saya'),
+            const KHeader(title: 'Lokakarya Saya'),
             Expanded(
               child: items.isEmpty
                   ? const Center(
@@ -49,7 +49,7 @@ class _WorkshopSayaView extends StatelessWidget {
                             ),
                             SizedBox(height: 12),
                             Text(
-                              'Belum ada workshop terdaftar',
+                              'Belum ada lokakarya terdaftar',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,

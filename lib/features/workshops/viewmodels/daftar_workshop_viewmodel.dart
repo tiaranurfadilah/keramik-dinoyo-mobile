@@ -131,9 +131,9 @@ class DaftarWorkshopViewModel extends ChangeNotifier {
 
     try {
       final message = StringBuffer()
-        ..writeln('Halo, saya ingin mendaftar workshop:')
+        ..writeln('Halo, saya ingin mendaftar lokakarya:')
         ..writeln()
-        ..writeln('Nama Workshop: ${workshop.title}')
+        ..writeln('Nama Lokakarya: ${workshop.title}')
         ..writeln('Nama Peserta: ${name.trim()}')
         ..writeln('Nomor WhatsApp: 62${digitsOf(phone)}')
         ..writeln('Tanggal Kunjungan: ${_formatDate(selectedDate)}')

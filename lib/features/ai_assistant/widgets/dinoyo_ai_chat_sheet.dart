@@ -149,7 +149,7 @@ class _DinoyoAiChatSheetState extends State<DinoyoAiChatSheet> {
             color: AppColors.brown,
           ),
           IconButton(
-            tooltip: 'Tutup chat',
+            tooltip: 'Tutup percakapan',
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.close_rounded),
             color: AppColors.brown,

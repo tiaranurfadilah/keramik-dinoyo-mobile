@@ -5,9 +5,9 @@ class Validators {
   }
 
   static String? email(String? v) {
-    if (v == null || v.trim().isEmpty) return 'Email wajib diisi.';
+    if (v == null || v.trim().isEmpty) return 'Alamat email wajib diisi.';
     final ok = RegExp(r'^[\w.+-]+@[\w-]+(\.[\w-]+)+$').hasMatch(v.trim());
-    return ok ? null : 'Format email tidak valid.';
+    return ok ? null : 'Format alamat email tidak valid.';
   }
 
   static String? phone(String? v) {

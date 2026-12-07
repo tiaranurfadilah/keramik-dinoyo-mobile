@@ -12,9 +12,9 @@ class BantuanScreen extends StatelessWidget {
           'Buka detail produk yang kamu minati, lalu pilih Hubungi Pengrajin. Menu itu untuk pertanyaan tentang produk; kontak bantuan aplikasi belum tersedia.',
     ),
     (
-      question: 'Bagaimana cara mendaftar workshop?',
+      question: 'Bagaimana cara mendaftar lokakarya?',
       answer:
-          'Buka tab Kegiatan, pilih workshop, lalu isi Form Pendaftaran. Pendaftaran melalui aplikasi belum tersedia. Pastikan jadwal, biaya, dan ketersediaan dengan pengrajin.',
+          'Buka tab Kegiatan, pilih lokakarya, lalu isi formulir pendaftaran. Pendaftaran melalui aplikasi belum tersedia karena belum didukung backend. Pastikan jadwal, biaya, dan ketersediaan dengan pengrajin.',
     ),
     (
       question: 'Di mana saya bisa melihat ulasan?',
@@ -24,17 +24,17 @@ class BantuanScreen extends StatelessWidget {
     (
       question: 'Apakah perubahan profil langsung tersimpan?',
       answer:
-          'Perubahan data dan foto belum tersimpan permanen. Foto yang dipilih hanya tersedia sementara di aplikasi.',
+          'Formulir pengubahan profil dapat digunakan, tetapi perubahan data dan foto saat ini belum tersimpan permanen ke backend. Foto yang dipilih juga hanya tersedia sementara di aplikasi.',
     ),
     (
       question: 'Apakah kata sandi akun benar-benar berubah?',
       answer:
-          'Perubahan kata sandi belum dapat disimpan, jadi kata sandi akun belum berubah.',
+          'Halaman ubah kata sandi saat ini hanya memeriksa isian formulir. Perubahan kata sandi belum terhubung ke backend, jadi kata sandi akun belum benar-benar berubah.',
     ),
     (
       question: 'Apakah pengaturan notifikasi sudah aktif?',
       answer:
-          'Switch notifikasi saat ini hanya mengubah tampilannya sementara. Notifikasi perangkat belum diatur dan pilihan ini tidak tersimpan setelah aplikasi ditutup.',
+          'Sakelar notifikasi saat ini hanya mengubah tampilannya sementara. Notifikasi perangkat belum diatur dan pilihan ini tidak tersimpan setelah aplikasi ditutup.',
     ),
   ];
 

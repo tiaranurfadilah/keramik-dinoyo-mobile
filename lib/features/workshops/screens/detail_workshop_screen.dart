@@ -95,7 +95,7 @@ class _DetailView extends StatelessWidget {
               ],
             );
             final action = PrimaryButton(
-              label: 'Form Pendaftaran',
+              label: 'Formulir Pendaftaran',
               icon: Icons.calendar_today_outlined,
               onPressed: () => _openRegistrationForm(context, w),
             );
@@ -126,7 +126,7 @@ class _DetailView extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            const KHeader(title: 'Detail Workshop'),
+            const KHeader(title: 'Detail Lokakarya'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -219,7 +219,7 @@ class _DetailView extends StatelessWidget {
                           color: AppColors.workshopText,
                         ),
                       ),
-                      SectionLabel('DATA WORKSHOP'),
+                      SectionLabel('DATA LOKAKARYA'),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -231,14 +231,14 @@ class _DetailView extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Jadwal Workshop',
+                        'Jadwal Lokakarya',
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
                           color: AppColors.workshopText,
                         ),
                       ),
-                      SectionLabel('JADWAL BACKEND'),
+                      SectionLabel('SESI LOKAKARYA'),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -397,7 +397,7 @@ class _Hero extends StatelessWidget {
                 const SizedBox(width: 6),
                 const Expanded(
                   child: Text(
-                    'Informasi sesi dari pengelola',
+                    'Informasi sesi lokakarya dari pengelola',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 13,
@@ -445,8 +445,8 @@ class _Benefits extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             items.isEmpty
-                ? 'Informasi fasilitas belum tersedia.'
-                : 'Informasi fasilitas workshop',
+                ? 'Informasi fasilitas lokakarya belum tersedia dari backend.'
+                : 'Informasi fasilitas lokakarya',
             style: const TextStyle(
               fontSize: 14,
               color: AppColors.workshopMuted,

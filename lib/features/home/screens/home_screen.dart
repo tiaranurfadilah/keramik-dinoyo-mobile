@@ -174,7 +174,7 @@ class _HomeView extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Pendaftaran workshop dan ulasanmu muncul di sini.',
+                          'Pendaftaran lokakarya dan ulasanmu muncul di sini.',
                           textAlign: TextAlign.center,
                           style: AppText.sans(size: 13, color: AppColors.muted),
                         ),
@@ -303,7 +303,7 @@ class _HomeView extends StatelessWidget {
                 color: AppColors.brown,
               ),
             ),
-            Text('Home',
+            Text('Beranda',
                 style: AppText.sans(size: 22, weight: FontWeight.w800)),
           ],
         ),
@@ -410,7 +410,7 @@ class _HomeView extends StatelessWidget {
         icon: Icons.palette_outlined,
         tint: AppColors.peach,
         iconColor: AppColors.primary,
-        title: 'Workshop',
+        title: 'Lokakarya',
         description: 'Buat keramik bersama pengrajin.',
         onTap: () => onNavigate(2),
       ),
@@ -468,7 +468,7 @@ class _HomeView extends StatelessWidget {
       for (final w in vm.workshops)
         _HighlightCard(
           image: w.image,
-          label: 'Workshop',
+          label: 'Lokakarya',
           title: w.title,
           meta: '${w.duration} \u00B7 ${rupiah(w.price)}',
           onTap: () => _push(context, DetailWorkshopScreen(workshop: w)),

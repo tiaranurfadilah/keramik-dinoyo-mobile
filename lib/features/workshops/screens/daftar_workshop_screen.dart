@@ -116,7 +116,7 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
       body: SafeArea(
         child: Column(
           children: [
-            const KHeader(title: 'Daftar Workshop'),
+            const KHeader(title: 'Daftar Lokakarya'),
             Expanded(
               child: Form(
                 key: _formKey,
@@ -164,7 +164,7 @@ class _DaftarWorkshopViewState extends State<_DaftarWorkshopView> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Pill(
-                                  text: 'FORM PENDAFTARAN',
+                                  text: 'FORMULIR PENDAFTARAN',
                                   background: AppColors.successSoft,
                                   color: AppColors.success,
                                   fontSize: 11,

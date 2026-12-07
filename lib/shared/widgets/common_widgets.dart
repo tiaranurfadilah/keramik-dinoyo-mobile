@@ -273,7 +273,7 @@ class BackToHomeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Kembali ke Home',
+      message: 'Kembali ke Beranda',
       child: Material(
         color: AppColors.field,
         shape: const CircleBorder(),

@@ -280,7 +280,7 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
           ),
           const _InformationDivider(),
           _ProfileField(
-            label: 'Email',
+            label: 'Alamat email',
             controller: _emailController,
             focusNode: _emailFocusNode,
             keyboardType: TextInputType.emailAddress,

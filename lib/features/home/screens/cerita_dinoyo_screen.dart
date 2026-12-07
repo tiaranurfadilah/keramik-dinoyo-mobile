@@ -15,7 +15,7 @@ class CeritaDinoyoScreen extends StatelessWidget {
   static const List<String> _paragraphs = [
     'Kampung Keramik Dinoyo di Malang dikenal sebagai sentra kriya keramik yang tumbuh dari tangan para pengrajinnya.',
     'Di sini tanah liat diolah menjadi berbagai karya keramik, lalu keterampilannya diwariskan dari satu generasi ke generasi berikutnya.',
-    'Tradisi ini telah berlangsung lebih dari setengah abad. Kini pengunjung bisa belajar langsung lewat workshop dan berkenalan dengan para pengrajin.',
+    'Tradisi ini telah berlangsung lebih dari setengah abad. Kini pengunjung bisa belajar langsung lewat lokakarya dan berkenalan dengan para pengrajin.',
   ];
 
   @override

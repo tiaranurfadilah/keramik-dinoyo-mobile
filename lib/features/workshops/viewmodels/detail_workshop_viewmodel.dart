@@ -15,7 +15,7 @@ class DetailWorkshopViewModel {
       workshop.sessions.map((s) => '${s.label} (${s.time})').join(' & ');
 
   String get capacityText =>
-      'Maksimal ${workshop.capacity} orang per sesi agar pendampingan tetap fokus dan personal.';
+      'Maksimal ${workshop.capacity} orang per sesi agar pendampingan tetap fokus dan sesuai kebutuhan.';
 
   /// Membuka petunjuk arah ke studio di Google Maps.
   Future<bool> openMap() async {

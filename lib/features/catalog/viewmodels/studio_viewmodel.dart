@@ -42,7 +42,7 @@ class StudioViewModel {
   int get reviewCount => products.fold<int>(0, (t, p) => t + p.ratingCount);
 
   String get ratingText => reviewCount == 0
-      ? 'Rating belum tersedia'
+      ? 'Penilaian belum tersedia'
       : '${rating.toStringAsFixed(1)} ($reviewCount ulasan)';
 
   Product? get contactProduct =>

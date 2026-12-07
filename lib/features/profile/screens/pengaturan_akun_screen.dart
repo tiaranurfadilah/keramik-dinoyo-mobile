@@ -227,7 +227,7 @@ class _SettingsView extends StatelessWidget {
           _Option(
             icon: Icons.person_outline,
             title: 'Informasi pribadi',
-            subtitle: 'Nama, email, nomor WhatsApp',
+            subtitle: 'Nama, alamat email, nomor WhatsApp',
             onTap: () => _editProfile(context, vm),
           ),
           const _Divider(),
@@ -241,7 +241,7 @@ class _SettingsView extends StatelessWidget {
           _Option(
             icon: Icons.notifications_none,
             title: 'Notifikasi',
-            subtitle: 'Pemberitahuan workshop dan aktivitas',
+            subtitle: 'Pemberitahuan lokakarya dan aktivitas',
             trailing: Switch.adaptive(
               value: vm.notificationsEnabled,
               activeThumbColor: AppColors.primary,

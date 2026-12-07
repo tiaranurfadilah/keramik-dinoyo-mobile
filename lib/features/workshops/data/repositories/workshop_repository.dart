@@ -50,14 +50,14 @@ class WorkshopRepository extends ChangeNotifier {
           response['success'] != true ||
           response['data'] is! List) {
         throw const ApiException(
-          'Data daftar workshop tidak valid.',
+          'Format daftar lokakarya dari backend tidak valid.',
         );
       }
 
       _workshops = (response['data'] as List).map((item) {
         if (item is! Map<String, dynamic>) {
           throw const ApiException(
-            'Format salah satu workshop tidak valid.',
+            'Format salah satu lokakarya tidak valid.',
           );
         }
 
@@ -78,7 +78,7 @@ class WorkshopRepository extends ChangeNotifier {
 
   Future<void> registerWorkshop(Registration registration) async {
     throw const ApiException(
-      'Pendaftaran workshop belum dapat dikirim. Silakan hubungi pengrajin untuk bantuan.',
+      'Pendaftaran lokakarya belum didukung layanan backend. Silakan hubungi pengrajin untuk bantuan.',
     );
   }
 

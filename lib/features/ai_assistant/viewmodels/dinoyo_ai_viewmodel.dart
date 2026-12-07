@@ -10,11 +10,11 @@ class DinoyoAiViewModel extends ChangeNotifier {
   }
 
   static const welcomeMessage =
-      'Halo! 👋 Mau cari tahu apa tentang pesona Keramik Dinoyo hari ini? Aku bisa bantu merekomendasikan studio, jadwal kelas memutar tanah liat, atau info produk unik!';
+      'Halo! 👋 Mau cari tahu apa tentang pesona Keramik Dinoyo hari ini? Aku bisa bantu merekomendasikan studio, jadwal kelas memutar tanah liat, atau informasi produk unik!';
 
   static const popularQuestions = <String>[
     '🏺 Cari keramik',
-    '🎨 Ada workshop apa?',
+    '🎨 Ada lokakarya apa?',
     '📍 Rekomendasi toko',
     '📖 Cerita Dinoyo',
     '⏰ Jam buka & rute',

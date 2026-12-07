@@ -108,7 +108,7 @@ class _ProfileView extends StatelessWidget {
               icon: Icons.handyman_outlined,
               iconColor: AppColors.sageDark,
               iconBackground: AppColors.sage,
-              title: 'Workshop Saya',
+              title: 'Lokakarya Saya',
               subtitle: vm.workshopSubtitle,
               badge: vm.workshopBadge,
               badgeColor: AppColors.sage,

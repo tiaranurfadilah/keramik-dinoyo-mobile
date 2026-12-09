@@ -23,7 +23,7 @@ class _MainShellState extends State<MainShell> {
     final pages = <Widget>[
       HomeScreen(onNavigate: _go),
       ExploreScreen(onBack: () => _go(0)),
-      KegiatanScreen(onBack: () => _go(0)),
+      const KegiatanScreen(),
       const ProfileScreen(),
     ];
 

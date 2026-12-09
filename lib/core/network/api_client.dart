@@ -107,11 +107,11 @@ class ApiClient {
       );
     } on SocketException {
       throw const ApiException(
-        'Backend tidak dapat dijangkau. Periksa koneksi internet dan alamat API.',
+        'Koneksi bermasalah. Periksa internet lalu coba lagi.',
       );
     } on http.ClientException {
       throw const ApiException(
-        'Koneksi ke backend terputus. Coba lagi beberapa saat.',
+        'Koneksi terputus. Coba lagi beberapa saat.',
       );
     }
   }
@@ -123,7 +123,7 @@ class ApiClient {
       return jsonDecode(utf8.decode(response.bodyBytes));
     } on FormatException {
       if (response.statusCode >= 200 && response.statusCode < 300) {
-        throw const ApiException('Backend mengirim respons yang tidak valid.');
+        throw const ApiException('Respons layanan tidak valid. Coba lagi nanti.');
       }
       return null;
     }

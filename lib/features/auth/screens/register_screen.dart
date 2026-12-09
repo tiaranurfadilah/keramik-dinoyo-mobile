@@ -132,7 +132,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        'Backend belum menyimpan nomor WhatsApp saat pendaftaran.',
+                        'Nomor WhatsApp belum dapat disimpan saat pendaftaran.',
                         style: AppText.sans(size: 11, color: AppColors.muted),
                       ),
                     ),

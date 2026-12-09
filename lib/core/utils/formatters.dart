@@ -49,6 +49,27 @@ String rupiah(int value) {
 
 String formatRupiah(int value) => rupiah(value);
 
+String capitalizeName(String value) => value.trim().replaceAllMapped(
+      RegExp(r'\S+'),
+      (match) {
+        final word = match.group(0)!;
+        return '${word[0].toUpperCase()}${word.substring(1)}';
+      },
+    );
+
+String formatTimeRange(String start, String end) =>
+    '${_formatClock(start)}–${_formatClock(end)} WIB';
+
+String _formatClock(String value) {
+  final time = value.trim().replaceFirst(
+        RegExp(r'\s*WIB$', caseSensitive: false),
+        '',
+      );
+  final match = RegExp(r'^(\d{1,2})[:.](\d{2})(?::\d{2})?$').firstMatch(time);
+  if (match == null) return time;
+  return '${match.group(1)!.padLeft(2, '0')}.${match.group(2)}';
+}
+
 String hariSingkat(DateTime d) => _hari[d.weekday - 1];
 String tanggalSingkat(DateTime d) => '${d.day} ${_bulan[d.month - 1]}';
 String bulanTahun(DateTime d) => '${_bulanPanjang[d.month - 1]} ${d.year}';

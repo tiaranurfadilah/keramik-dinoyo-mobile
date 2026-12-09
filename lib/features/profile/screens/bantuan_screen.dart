@@ -14,7 +14,7 @@ class BantuanScreen extends StatelessWidget {
     (
       question: 'Bagaimana cara mendaftar workshop?',
       answer:
-          'Buka tab Kegiatan, pilih workshop, lalu isi Form Pendaftaran. Pengiriman pendaftaran dan penyimpanan datanya masih menunggu dukungan backend. Pastikan jadwal, biaya, dan ketersediaan dengan pengrajin.',
+          'Buka tab Kegiatan, pilih workshop, lalu isi Form Pendaftaran. Pendaftaran melalui aplikasi belum tersedia. Pastikan jadwal, biaya, dan ketersediaan dengan pengrajin.',
     ),
     (
       question: 'Di mana saya bisa melihat ulasan?',
@@ -24,12 +24,12 @@ class BantuanScreen extends StatelessWidget {
     (
       question: 'Apakah perubahan profil langsung tersimpan?',
       answer:
-          'Form edit profil dapat digunakan, tetapi perubahan data dan foto saat ini belum tersimpan permanen ke backend. Foto yang dipilih juga hanya tersedia sementara di aplikasi.',
+          'Perubahan data dan foto belum tersimpan permanen. Foto yang dipilih hanya tersedia sementara di aplikasi.',
     ),
     (
       question: 'Apakah kata sandi akun benar-benar berubah?',
       answer:
-          'Halaman ubah kata sandi saat ini hanya memeriksa isian form. Perubahan kata sandi belum terhubung ke backend, jadi kata sandi akun belum benar-benar berubah.',
+          'Perubahan kata sandi belum dapat disimpan, jadi kata sandi akun belum berubah.',
     ),
     (
       question: 'Apakah pengaturan notifikasi sudah aktif?',

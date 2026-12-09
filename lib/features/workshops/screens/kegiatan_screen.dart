@@ -10,24 +10,19 @@ import 'detail_workshop_screen.dart';
 import 'ulasan_anda_screen.dart';
 
 class KegiatanScreen extends StatelessWidget {
-  /// Dipanggil saat tombol kembali ditekan (pindah ke tab Home).
-  final VoidCallback? onBack;
-
-  const KegiatanScreen({super.key, this.onBack});
+  const KegiatanScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<KegiatanViewModel>(
       create: (ctx) => KegiatanViewModel(ctx.read<WorkshopRepository>()),
-      child: _KegiatanView(onBack: onBack),
+      child: const _KegiatanView(),
     );
   }
 }
 
 class _KegiatanView extends StatelessWidget {
-  final VoidCallback? onBack;
-
-  const _KegiatanView({this.onBack});
+  const _KegiatanView();
 
   // Buka layar lain, lalu segarkan saat kembali.
   Future<void> _open(BuildContext context, Widget page) async {
@@ -59,7 +54,7 @@ class _KegiatanView extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            KHeader(title: 'Kegiatan', onBack: onBack),
+            const KHeader(title: 'Kegiatan', showBack: false),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -290,13 +285,6 @@ class _TourCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _metaRow(
-                  tour.rating,
-                  tour.reviewCount,
-                  tour.duration,
-                  tour.priceLabel,
-                ),
-                const SizedBox(height: 10),
                 Text(
                   tour.title,
                   style: const TextStyle(
@@ -373,7 +361,7 @@ class _TrustNote extends StatelessWidget {
                 ),
                 SizedBox(height: 6),
                 Text(
-                  'Jadwal dan kapasitas mengikuti data backend. Harga dan pendaftaran belum tersedia melalui API.',
+                  'Setiap sesi dipandu langsung oleh pengrajin Kampung Keramik Dinoyo.',
                   style: TextStyle(
                     fontSize: 15,
                     color: AppColors.success,

@@ -1,4 +1,3 @@
-
 import 'package:keramik_dinoyo_mobile/core/network/api_client.dart';
 import 'package:keramik_dinoyo_mobile/core/network/api_exception.dart';
 import 'package:keramik_dinoyo_mobile/core/storage/token_storage.dart';
@@ -20,9 +19,7 @@ class AuthService {
 
   String get firstName {
     final parts = currentName.trim().split(RegExp(r'\s+'));
-    return parts.isEmpty || parts.first.isEmpty
-        ? 'Pengunjung'
-        : parts.first;
+    return parts.isEmpty || parts.first.isEmpty ? 'Pengunjung' : parts.first;
   }
 
   // LOGIN KHUSUS CUSTOMER MOBILE
@@ -55,7 +52,7 @@ class AuthService {
           (response['data'] as Map<String, dynamic>)['user']
               is! Map<String, dynamic>) {
         throw const ApiException(
-          'Format respons profil dari backend tidak valid.',
+          'Data profil tidak valid.',
         );
       }
 
@@ -99,7 +96,7 @@ class AuthService {
         response['success'] != true ||
         response['data'] is! Map<String, dynamic>) {
       throw const ApiException(
-        'Format respons autentikasi dari backend tidak valid.',
+        'Data masuk tidak valid.',
       );
     }
 
@@ -127,7 +124,7 @@ class AuthService {
         value['name'] is! String ||
         value['email'] is! String) {
       throw const ApiException(
-        'Respons backend tidak berisi data pengguna.',
+        'Data pengguna tidak lengkap.',
       );
     }
 

@@ -48,12 +48,14 @@ class KHeader extends StatelessWidget {
   final String title;
   final Widget? trailing;
   final VoidCallback? onBack;
+  final bool showBack;
 
   const KHeader({
     super.key,
     required this.title,
     this.trailing,
     this.onBack,
+    this.showBack = true,
   });
 
   @override
@@ -62,11 +64,12 @@ class KHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
       child: Row(
         children: [
-          IconButton(
-            onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-            tooltip: 'Kembali',
-            icon: const Icon(Icons.arrow_back, color: AppColors.workshopText),
-          ),
+          if (showBack)
+            IconButton(
+              onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+              tooltip: 'Kembali',
+              icon: const Icon(Icons.arrow_back, color: AppColors.workshopText),
+            ),
           Expanded(
             child: Text(
               title,

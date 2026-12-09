@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:provider/provider.dart';
 
 import 'package:keramik_dinoyo_mobile/features/ai_assistant/data/models/dinoyo_ai_message.dart';
@@ -292,14 +293,46 @@ class _MessageBubble extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: Text(
-                    message.content,
-                    style: AppText.sans(
-                      size: 13,
-                      color: isUser ? Colors.white : AppColors.ink,
-                      height: 1.4,
-                    ),
-                  ),
+                  child: isUser
+                      ? Text(
+                          message.content,
+                          style: AppText.sans(
+                            size: 13,
+                            color: Colors.white,
+                            height: 1.4,
+                          ),
+                        )
+                      : MarkdownBody(
+                          data: message.content,
+                          styleSheet:
+                              MarkdownStyleSheet.fromTheme(Theme.of(context))
+                                  .copyWith(
+                            p: AppText.sans(
+                              size: 13,
+                              color: AppColors.ink,
+                              height: 1.4,
+                            ),
+                            listBullet: AppText.sans(
+                              size: 13,
+                              color: AppColors.ink,
+                              height: 1.4,
+                            ),
+                            strong: AppText.sans(
+                              size: 13,
+                              weight: FontWeight.w700,
+                              color: AppColors.ink,
+                              height: 1.4,
+                            ),
+                            em: AppText.sans(
+                              size: 13,
+                              color: AppColors.ink,
+                              height: 1.4,
+                              style: FontStyle.italic,
+                            ),
+                            pPadding: EdgeInsets.zero,
+                            blockSpacing: 4,
+                          ),
+                        ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -484,8 +517,7 @@ class _MessageComposerState extends State<_MessageComposer> {
               tooltip: 'Kirim pesan',
               onPressed: canSend ? _send : null,
               style: IconButton.styleFrom(
-                backgroundColor:
-                    canSend ? AppColors.primary : AppColors.border,
+                backgroundColor: canSend ? AppColors.primary : AppColors.border,
                 foregroundColor: Colors.white,
               ),
               icon: const Icon(Icons.send_rounded, size: 19),

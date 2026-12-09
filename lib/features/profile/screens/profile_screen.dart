@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:keramik_dinoyo_mobile/core/network/api_exception.dart';
+import 'package:keramik_dinoyo_mobile/core/utils/formatters.dart';
 import 'package:keramik_dinoyo_mobile/features/auth/data/repositories/auth_repository.dart';
 import 'package:keramik_dinoyo_mobile/features/workshops/data/repositories/workshop_repository.dart';
 import 'package:keramik_dinoyo_mobile/shared/theme/app_theme.dart';
@@ -83,7 +84,7 @@ class _ProfileView extends StatelessWidget {
                   _ProfileAvatar(initial: vm.initial, size: 96),
                   const SizedBox(height: 16),
                   Text(
-                    vm.name,
+                    capitalizeName(vm.name),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,

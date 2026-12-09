@@ -28,12 +28,13 @@ class WorkshopRepository extends ChangeNotifier {
   Tour get tour => const Tour(
         category: 'JELAJAH KAMPUNG',
         title: 'Jelajah Kampung Dinoyo',
-        summary: 'Informasi tur belum tersedia dari backend.',
-        duration: 'Belum tersedia',
-        priceLabel: 'Belum tersedia',
+        summary:
+            'Susuri kampung keramik dan lihat rute kunjungan lewat Google Maps.',
+        duration: '',
+        priceLabel: '',
         rating: 0,
         reviewCount: 0,
-        image: '',
+        image: 'assets/images/home.png',
         tags: [],
       );
 
@@ -49,7 +50,7 @@ class WorkshopRepository extends ChangeNotifier {
           response['success'] != true ||
           response['data'] is! List) {
         throw const ApiException(
-          'Format daftar workshop dari backend tidak valid.',
+          'Data daftar workshop tidak valid.',
         );
       }
 
@@ -77,7 +78,7 @@ class WorkshopRepository extends ChangeNotifier {
 
   Future<void> registerWorkshop(Registration registration) async {
     throw const ApiException(
-      'Pendaftaran workshop belum didukung backend; endpoint booking belum tersedia.',
+      'Pendaftaran workshop belum dapat dikirim. Silakan hubungi pengrajin untuk bantuan.',
     );
   }
 
@@ -93,7 +94,7 @@ class WorkshopRepository extends ChangeNotifier {
           response['success'] != true ||
           response['data'] is! List) {
         throw const ApiException(
-          'Format daftar ulasan publik dari backend tidak valid.',
+          'Data ulasan publik tidak valid.',
         );
       }
 
@@ -127,7 +128,7 @@ class WorkshopRepository extends ChangeNotifier {
           response['success'] != true ||
           response['data'] is! List) {
         throw const ApiException(
-          'Format daftar ulasan dari backend tidak valid.',
+          'Data daftar ulasan tidak valid.',
         );
       }
 

@@ -1,5 +1,5 @@
-
 import 'package:keramik_dinoyo_mobile/config/api_config.dart';
+import 'package:keramik_dinoyo_mobile/core/utils/formatters.dart';
 
 class Benefit {
   final String title;
@@ -79,7 +79,7 @@ class Workshop {
 
     if (id == null || title is! String || title.trim().isEmpty) {
       throw const FormatException(
-        'Format workshop dari backend tidak valid.',
+        'Data workshop tidak valid.',
       );
     }
 
@@ -110,6 +110,9 @@ class Workshop {
 
     final start = optional(json['start_time']);
     final end = optional(json['end_time']);
+    final timeRange = start.isEmpty || end.isEmpty
+        ? 'Jadwal belum tersedia'
+        : formatTimeRange(start, end);
     final image = optional(json['image']);
     final whatsapp = optional(json['whatsapp']);
 
@@ -130,9 +133,7 @@ class Workshop {
       address: location,
       area: location,
       mapNote: location,
-      duration: start.isEmpty || end.isEmpty
-          ? 'Jadwal belum tersedia'
-          : '$start–$end',
+      duration: timeRange,
       price: 0,
       capacity: capacity,
       rating: 0,
@@ -153,7 +154,7 @@ class Workshop {
           : [
               WorkshopSession(
                 'Sesi',
-                '$start–$end',
+                timeRange,
                 'Kapasitas $capacity orang',
               ),
             ],

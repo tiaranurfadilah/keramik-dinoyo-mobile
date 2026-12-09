@@ -223,7 +223,7 @@ class _HomeView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Halo, ${vm.firstName}',
+                        'Halo, ${capitalizeName(vm.firstName)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.sans(

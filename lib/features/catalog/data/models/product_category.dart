@@ -8,7 +8,7 @@ class ProductCategory {
     final id = json['id'];
     final name = json['name'];
     if (id == null || name is! String || name.trim().isEmpty) {
-      throw const FormatException('Format kategori dari backend tidak valid.');
+      throw const FormatException('Data kategori tidak valid.');
     }
     return ProductCategory(id: id.toString(), name: name);
   }

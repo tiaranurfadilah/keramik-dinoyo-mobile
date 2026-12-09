@@ -89,18 +89,18 @@ class ApiConfig {
 
   static String get configurationError {
     if (environment != 'dev' && environment != 'prod') {
-      return 'API_ENV harus bernilai dev atau prod.';
+      return 'Konfigurasi layanan belum valid. Hubungi tim dukungan.';
     }
 
     if (environment == 'prod') {
-      return 'URL API production tidak valid. Gunakan URL HTTPS Railway yang berakhiran /api.';
+      return 'Konfigurasi layanan belum valid. Hubungi tim dukungan.';
     }
 
     if (_developmentBaseUrl.trim().isNotEmpty) {
-      return 'API_DEV_BASE_URL harus berupa URL backend development yang berakhiran /api.';
+      return 'Konfigurasi layanan belum valid. Hubungi tim dukungan.';
     }
 
-    return 'URL backend development tidak valid. Atur API_DEV_BASE_URL dan akhiri dengan /api.';
+    return 'Konfigurasi layanan belum valid. Hubungi tim dukungan.';
   }
 
   static String resolveImageUrl(String image) {

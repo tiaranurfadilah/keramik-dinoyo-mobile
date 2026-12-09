@@ -19,7 +19,7 @@ class ProductPage {
   factory ProductPage.fromJson(Object? value) {
     if (value is! Map<String, dynamic> || value['success'] != true) {
       throw const ApiException(
-          'Format daftar produk dari backend tidak valid.');
+          'Data daftar produk tidak valid.');
     }
 
     final rawProducts = value['data'];

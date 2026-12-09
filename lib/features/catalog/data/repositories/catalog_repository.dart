@@ -52,7 +52,7 @@ class CatalogRepository {
         response['success'] != true ||
         response['data'] is! Map<String, dynamic>) {
       throw const ApiException(
-          'Format detail produk dari backend tidak valid.');
+          'Data detail produk tidak valid.');
     }
 
     try {
@@ -68,7 +68,7 @@ class CatalogRepository {
         response['success'] != true ||
         response['data'] is! List) {
       throw const ApiException(
-        'Format daftar kategori dari backend tidak valid.',
+        'Data daftar kategori tidak valid.',
       );
     }
     return (response['data'] as List).map((item) {
@@ -88,7 +88,7 @@ class CatalogRepository {
     if (response is! Map<String, dynamic> ||
         response['success'] != true ||
         response['data'] is! List) {
-      throw const ApiException('Format daftar toko dari backend tidak valid.');
+      throw const ApiException('Data daftar toko tidak valid.');
     }
 
     _studios = (response['data'] as List).map((item) {

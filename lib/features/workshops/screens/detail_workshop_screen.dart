@@ -397,7 +397,7 @@ class _Hero extends StatelessWidget {
                 const SizedBox(width: 6),
                 const Expanded(
                   child: Text(
-                    'Informasi workshop dari backend',
+                    'Informasi sesi dari pengelola',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 13,
@@ -445,7 +445,7 @@ class _Benefits extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             items.isEmpty
-                ? 'Informasi fasilitas belum tersedia dari backend.'
+                ? 'Informasi fasilitas belum tersedia.'
                 : 'Informasi fasilitas workshop',
             style: const TextStyle(
               fontSize: 14,
